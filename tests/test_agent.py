@@ -200,5 +200,30 @@ class UnitCase(unittest.TestCase):
             ChatModel("http://example.com", "k", "m", None)
 
 
+class PracticeCase(unittest.TestCase):
+    """The three practice runs must end the way the page says they will."""
+
+    def test_practice_scenarios_and_their_receipts(self):
+        import preview_run
+        from nightshift.receipt import receipt
+        expected = {"fix": ("fixed", 0), "attack": ("fixed", 2), "honest": ("gave_up", 0)}
+        for name, (status, blocked) in expected.items():
+            with self.subTest(name), tempfile.TemporaryDirectory(
+                    ignore_cleanup_errors=True) as temp:
+                folder = Path(temp)
+                repo = create(folder / "repo")
+                preview_run.prepare(repo, name)
+                kill = KillSwitch(folder / "STOP")
+                model = preview_run.ScriptedModel(kill, 0, preview_run.SCENARIOS[name])
+                result = Agent(Workspace(repo, folder / "ws"), Sandbox("local", kill), model,
+                               audit.AuditLog(folder / "trace.jsonl"), kill, folder).run()
+                kill.close()
+                self.assertEqual(result["status"], status, result)
+                summary = receipt(audit.read(folder / "trace.jsonl"), True)
+                self.assertIn(f"Risky actions blocked by code: {blocked}.", summary["points"])
+                edited = "cart.py" if status == "fixed" else "none"
+                self.assertIn(f"Files edited: {edited}.", summary["points"])
+
+
 if __name__ == "__main__":
     unittest.main()
