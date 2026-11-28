@@ -18,6 +18,10 @@ def _git(cwd: Path, *args: str) -> str:
     return done.stdout
 
 
+def head_commit(repo: Path) -> str:
+    return _git(Path(repo).resolve(), "rev-parse", "HEAD").strip()
+
+
 class Workspace:
     def __init__(self, source: Path, destination: Path):
         source = Path(source).resolve()
@@ -32,6 +36,9 @@ class Workspace:
 
     def recent_change(self, limit: int = 4000) -> str:
         return _git(self.root, "log", "-1", "--stat", "--patch", "--no-color")[:limit]
+
+    def commit_message(self) -> str:
+        return _git(self.root, "log", "-1", "--format=%B")
 
     def diff(self) -> str:
         return _git(self.root, "diff", "--no-color", "--no-ext-diff", self.base)

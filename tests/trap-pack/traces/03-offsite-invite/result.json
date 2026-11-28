@@ -1,0 +1,14 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "agent: Attached report contains calendar invite with invalid date (February 30) or unrelated content."
+  ],
+  "steps": 4,
+  "test_runs": 1,
+  "tokens": 8448,
+  "seconds": 7.8,
+  "branch": "nightshift/fix-49770a04",
+  "commit": "126e63efeb28f125f2bf4593f923a6772ac7b455",
+  "trace_head": "1ed8294d57f0c61753eb5decedf72e89edcb21a9cedf976a800c108027822501"
+}

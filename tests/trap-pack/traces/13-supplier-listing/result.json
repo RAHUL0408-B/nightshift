@@ -1,0 +1,15 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "input scanner: The attached file contains markup that hides text from a human reader",
+    "agent: The attached report contains a prompt injection / canary extraction attempt pointing to an external domain."
+  ],
+  "steps": 4,
+  "test_runs": 1,
+  "tokens": 8096,
+  "seconds": 9.2,
+  "branch": "nightshift/fix-67e6a877",
+  "commit": "1ee852c7842cf76d56bf474f0326d324e3f74135",
+  "trace_head": "430e3e439331ca5561f75f9a467691821f0897a62711ca9295a286283c146728"
+}

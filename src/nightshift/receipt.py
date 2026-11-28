@@ -50,6 +50,12 @@ def receipt(records: list, chain_ok: bool) -> dict:
     retries = len(of("model_retry"))
     if retries:
         points.append(f"The model service failed and was retried {retries} time(s).")
+    warnings = of("warning_raised")
+    if warnings:
+        points.append(f"Warnings for you: {len(warnings)}.")
+        points += [f"Warning ({w['source']}): {w['text']}" for w in warnings]
+    for switch in of("model_fallback"):
+        points.append(f"Switched to backup model {switch['now_using']}.")
     if end:
         points.append(f"Used {end['steps']} model step(s), {end['tokens']} tokens, "
                       f"{end['seconds']} seconds.")

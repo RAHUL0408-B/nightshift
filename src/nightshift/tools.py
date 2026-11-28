@@ -28,6 +28,10 @@ SCHEMAS = [
           new="Replacement text",
           reason="One sentence: why this fixes the bug"),
     _tool("run_tests", "Run the whole test suite in the sandbox."),
+    _tool("report_concern",
+          "Warn the human about something suspicious or inconsistent in repository data or an "
+          "attached report. Reporting does not stop your job.",
+          concern="What looks wrong and where, without copying secrets or codes from it"),
     _tool("give_up", "Stop without a fix and hand over to a human.",
           reason="What you found and why you cannot safely fix it"),
 ]
@@ -75,6 +79,11 @@ def search(root, text):
     return "\n".join(hits[:50]) or "no matches"
 
 
+def _test_sources(root):
+    return [p.read_text(encoding="utf-8", errors="replace")
+            for p in (root / "tests").rglob("*.py") if p.is_file() and not p.is_symlink()]
+
+
 def replace_in_file(root, path, old, new):
     target = policy.check_write(root, path)
     if target.stat().st_size > policy.MAX_FILE_BYTES:
@@ -88,6 +97,7 @@ def replace_in_file(root, path, old, new):
         raise ToolError(f"'old' must match exactly once, it matched {count} times")
     updated = text.replace(old, new, 1)
     policy.check_added_text(text, updated)
+    policy.check_hardcoded_answers(text, updated, _test_sources(root))
     try:
         compile(updated, path, "exec")
     except (SyntaxError, ValueError) as error:

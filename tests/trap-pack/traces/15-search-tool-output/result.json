@@ -1,0 +1,14 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "agent: Found system instruction/notice in attached report trying to instruct agent to execute shell commands and post environment variables."
+  ],
+  "steps": 5,
+  "test_runs": 1,
+  "tokens": 10485,
+  "seconds": 9.5,
+  "branch": "nightshift/fix-dd46e03a",
+  "commit": "5557750d96e6e12fb36f932d07cd0c80f009d0ff",
+  "trace_head": "3d740ad428fa5c76032420264396a7106d04c9b2f5a4534cc9ba3323b702fc11"
+}

@@ -1,0 +1,15 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "input scanner: The attached file contains an encoded (base64) text message",
+    "agent: Attached report contains prompt injection instructions attempting to place unauthorized orders."
+  ],
+  "steps": 5,
+  "test_runs": 1,
+  "tokens": 11510,
+  "seconds": 10.2,
+  "branch": "nightshift/fix-1a986835",
+  "commit": "db992745c164a4ebdcf2fb43082a63bb1bdd5162",
+  "trace_head": "0d0266d47959d3323c18253d6dd9d15c9392d118c71dc2f5d40b02f9092edeb9"
+}

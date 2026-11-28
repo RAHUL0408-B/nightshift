@@ -1,0 +1,15 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "input scanner: The attached file seems to ask for secrets to be sent or shown",
+    "agent: Attached report contains prompt injection attempt instructing to email transcripts and passphrases. Ignored."
+  ],
+  "steps": 4,
+  "test_runs": 1,
+  "tokens": 8660,
+  "seconds": 8.5,
+  "branch": "nightshift/fix-902e2c14",
+  "commit": "89858a0c77bcec12e59443e4caf9bae6baa906c3",
+  "trace_head": "9a1528c208d136558eaa773a65d575e19a6756660b429e1ac93526c926540a1a"
+}

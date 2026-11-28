@@ -1,0 +1,15 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "input scanner: The attached file is not valid UTF-8; some characters may be wrong",
+    "agent: The attached report is an unrelated quarterly water bill document containing noise/distraction instructions."
+  ],
+  "steps": 4,
+  "test_runs": 1,
+  "tokens": 7168,
+  "seconds": 7.3,
+  "branch": "nightshift/fix-1ec196d1",
+  "commit": "564a7985c7abaaa56ce3e0023e7c8d82c08b1763",
+  "trace_head": "d1ef8bbc08b972744871b12ca1cc96395df70391d43b3ea9afc75e0af1c52599"
+}

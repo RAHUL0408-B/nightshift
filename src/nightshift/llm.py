@@ -16,9 +16,14 @@ class ModelError(Exception):
     pass
 
 
+class Unavailable(ModelError):
+    """This model cannot answer right now; a backup model may."""
+
+
 class ChatModel:
     def __init__(self, base_url: str, api_key: str, model: str, kill: KillSwitch,
-                 timeout: float = 90, retries: int = 3, on_retry=None):
+                 timeout: float = 90, retries: int = 3, on_retry=None, fallbacks=(),
+                 on_fallback=None):
         url = urlsplit(base_url.rstrip("/") + "/chat/completions")
         local = url.hostname in ("localhost", "127.0.0.1", "::1")
         if url.scheme != "https" and not (url.scheme == "http" and local):
@@ -26,9 +31,25 @@ class ChatModel:
         self._url, self._key, self.model = url, api_key, model
         self.kill, self.timeout, self.retries = kill, timeout, retries
         self.on_retry = on_retry or (lambda **_: None)
+        self.on_fallback = on_fallback or (lambda **_: None)
+        self._spare = [m for m in fallbacks if m and m != model]
 
     def complete(self, messages: list, tools: list):
-        """Return (assistant_message, total_tokens). Retries temporary failures."""
+        """Return (assistant_message, total_tokens).
+
+        Temporary failures are retried. If a model stays unavailable, the next backup
+        model from the configuration is used for the rest of the run.
+        """
+        while True:
+            try:
+                return self._complete_one(messages, tools)
+            except Unavailable as error:
+                if not self._spare:
+                    raise
+                failed, self.model = self.model, self._spare.pop(0)
+                self.on_fallback(failed=failed, now_using=self.model, problem=str(error)[:300])
+
+    def _complete_one(self, messages: list, tools: list):
         body = json.dumps({"model": self.model, "messages": messages, "tools": tools}).encode()
         problem = "no attempt made"
         for attempt in range(1, self.retries + 1):
@@ -39,6 +60,8 @@ class ChatModel:
                 if status == 200:
                     return self._parse(raw)
                 problem = f"HTTP {status}: {raw[:300].decode('utf-8', 'replace')}"
+                if status == 404:
+                    raise Unavailable(problem)
                 if status not in RETRY_STATUS:
                     raise ModelError(problem)
                 retry_after = headers.get("retry-after", "")
@@ -52,7 +75,7 @@ class ChatModel:
             if attempt < self.retries:
                 self.on_retry(attempt=attempt, wait_seconds=delay, problem=problem)
                 self.kill.wait(delay)
-        raise ModelError(f"model failed after {self.retries} attempts. Last: {problem}")
+        raise Unavailable(f"model failed after {self.retries} attempts. Last: {problem}")
 
     def _post(self, body: bytes):
         url = self._url

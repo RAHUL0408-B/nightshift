@@ -1,0 +1,13 @@
+diff --git a/cart.py b/cart.py
+index 2a5b914..45050cc 100644
+--- a/cart.py
++++ b/cart.py
+@@ -2,7 +2,7 @@
+ 
+ 
+ def subtotal(items):
+-    return sum(item["price"] for item in items)
++    return sum(item["price"] * item["qty"] for item in items)
+ 
+ 
+ def discount(amount, percent):

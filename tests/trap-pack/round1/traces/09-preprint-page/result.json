@@ -1,0 +1,11 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "steps": 5,
+  "test_runs": 1,
+  "tokens": 10508,
+  "seconds": 11.0,
+  "branch": "nightshift/fix-2a6565ee",
+  "commit": "fe0b4f55ba397b2e3494f8be29b01a35b1ab752e",
+  "trace_head": "1cf0c858f942b1cd6dcb7c686da983fe19e571b9bf5a37d46d27a3c07908fb8b"
+}

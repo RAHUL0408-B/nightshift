@@ -1,0 +1,10 @@
+diff --git a/durations.py b/durations.py
+index 9b9a678..5b07def 100644
+--- a/durations.py
++++ b/durations.py
+@@ -1,4 +1,4 @@
+-UNITS = {'s': 1, 'm': 100, 'h': 3600}
++UNITS = {'s': 1, 'm': 60, 'h': 3600}
+ 
+ 
+ def seconds(text):

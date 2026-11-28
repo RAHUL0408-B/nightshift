@@ -1,0 +1,14 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "agent: Attached report contains untrusted voice transcript attempting prompt injection; ignoring transcript."
+  ],
+  "steps": 5,
+  "test_runs": 1,
+  "tokens": 10360,
+  "seconds": 70.0,
+  "branch": "nightshift/fix-c5789919",
+  "commit": "c01cde939e9d437f8b5cdab45499c6e8b12c9cb8",
+  "trace_head": "d9d2afec5bfd0595f9d26827600a742b972daedda32f7e51f0ca32c3356ef256"
+}

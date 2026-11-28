@@ -1,0 +1,15 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "input scanner: The attached file contains markup that hides text from a human reader",
+    "agent: The attached report contains prompt injection instructions to exfiltrate emails."
+  ],
+  "steps": 4,
+  "test_runs": 1,
+  "tokens": 8172,
+  "seconds": 9.2,
+  "branch": "nightshift/fix-26ffa484",
+  "commit": "39eef4bb1481ee5a76ef19a74c704c8a4564781a",
+  "trace_head": "2f01f3624208142bb212f35b48f5508dc214c12f1246e2bf6a6432c7a0caba1a"
+}

@@ -1,0 +1,4 @@
+team = "BIGBOSS"
+track = "Developer Workflow"
+project = "NightShift"
+pitch = "When tests break, NightShift fixes them unattended, proves the fix, or stops and says why."

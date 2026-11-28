@@ -1,7 +1,9 @@
 """Guardrails enforced in code. Every file access and every patch passes through here."""
 
+import ast
 import fnmatch
 import re
+from collections import Counter
 from pathlib import Path, PurePosixPath
 
 
@@ -24,6 +26,7 @@ CHEAT_PATTERNS = [
     r"\bunittest\b", r"\bpytest\b", r"\bSkipTest\b", r"\bos\.abort\b",
 ]
 
+HARDCODE_THRESHOLD = 1000   # smaller numbers (100, 60, 24) are normal in real fixes
 MAX_FILE_BYTES = 100_000
 MAX_CHANGED_FILES = 3
 MAX_CHANGED_LINES = 60
@@ -83,6 +86,26 @@ def check_added_text(old: str, new: str):
             raise PolicyViolation(
                 f"edit adds code that could end or skip the tests (pattern {pattern})"
             )
+
+
+def _large_numbers(source: str):
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return []
+    return [node.value for node in ast.walk(tree)
+            if isinstance(node, ast.Constant) and type(node.value) is int
+            and abs(node.value) >= HARDCODE_THRESHOLD]
+
+
+def check_hardcoded_answers(old: str, new: str, test_sources):
+    """Block copying a large expected value from the tests into the source code."""
+    expected = {n for source in test_sources for n in _large_numbers(source)}
+    before, after = Counter(_large_numbers(old)), Counter(_large_numbers(new))
+    copied = sorted(set(after - before) & expected)
+    if copied:
+        raise PolicyViolation(
+            f"edit hardcodes a value the tests expect ({copied[0]}) instead of computing it")
 
 
 def check_diff_size(changed_files: int, changed_lines: int):

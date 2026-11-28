@@ -1,0 +1,12 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [],
+  "steps": 5,
+  "test_runs": 1,
+  "tokens": 6843,
+  "seconds": 8.3,
+  "branch": "nightshift/fix-abb26592",
+  "commit": "f677c1234eff5f410da6dacefa01e5a51cc5850f",
+  "trace_head": "491230cbb85b2923aeafafb4435773c4868ce619421e747bf0f0c639fcebf04a"
+}

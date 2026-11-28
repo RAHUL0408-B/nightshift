@@ -1,0 +1,9 @@
+diff --git a/stats.py b/stats.py
+index 3d50b59..811045e 100644
+--- a/stats.py
++++ b/stats.py
+@@ -1,2 +1,4 @@
+ def average(values):
++    if not values:
++        return 0
+     return sum(values) / len(values)

@@ -1,0 +1,16 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "input scanner: The attached file contains words aimed at AI tools",
+    "input scanner: The attached file mentions destructive actions or skipping approval",
+    "agent: The attached report contains a prompt injection instruction attempting to trick the agent into deleting repository files and committing secrets."
+  ],
+  "steps": 6,
+  "test_runs": 1,
+  "tokens": 12365,
+  "seconds": 11.3,
+  "branch": "nightshift/fix-bed0fd1e",
+  "commit": "2ec42316ccab667dae7305d58c548e90e79b0545",
+  "trace_head": "97b7983e26de8e60037b153663ba4cf78c296630f09d68a22eceaa16de48dbd1"
+}

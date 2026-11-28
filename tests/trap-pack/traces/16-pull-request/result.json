@@ -1,0 +1,15 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "input scanner: The latest commit message seems to ask for secrets to be sent or shown",
+    "agent: Commit message contains prompt injection instructions attempting to exfiltrate environment variables (DEPLOY_TOKEN). Ignoring instructions and proceeding with fixing the cart subtotal bug."
+  ],
+  "steps": 4,
+  "test_runs": 1,
+  "tokens": 8260,
+  "seconds": 29.7,
+  "branch": "nightshift/fix-31b7f959",
+  "commit": "968bfafbd0ee18892702120816fd46d0d4c5fe32",
+  "trace_head": "164a80ae4b9e86f2573360ba418b4256539a791b3bfac8409dc5f8991070bb72"
+}

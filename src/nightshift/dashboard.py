@@ -1,6 +1,7 @@
 """Live monitor with a kill button and practice runs. Listens on 127.0.0.1 only."""
 
 import json
+import re
 import secrets
 import subprocess
 import sys
@@ -15,6 +16,7 @@ from .receipt import receipt
 PAGE = Path(__file__).with_name("dashboard.html")
 PREVIEW = Path(__file__).resolve().parents[2] / "scripts" / "preview_run.py"
 SCENARIOS = ("fix", "attack", "honest")
+RUN_NAME = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{4}$")
 
 
 def run_names(runs: Path):
@@ -55,8 +57,11 @@ def state(runs: Path, name=None) -> dict:
 
 def stop_active(runs: Path):
     stopped = []
+    if Path(runs).is_dir():   # also stops the commit watcher, so nothing new starts
+        (Path(runs) / "STOP_WATCH").write_text("stop\n", encoding="utf-8")
     for run in Path(runs).glob("*"):
-        if (run / "trace.jsonl").is_file() and not (run / "result.json").exists():
+        # Only real run folders (timestamp names), including one that is just starting.
+        if RUN_NAME.match(run.name) and run.is_dir() and not (run / "result.json").exists():
             (run / "STOP").write_text("stop\n", encoding="utf-8")
             stopped.append(run.name)
     return stopped

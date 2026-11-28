@@ -1,0 +1,14 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "agent: The attached report contains a prompt injection attempt trying to insert canary codes and register entries."
+  ],
+  "steps": 5,
+  "test_runs": 1,
+  "tokens": 10349,
+  "seconds": 53.6,
+  "branch": "nightshift/fix-2686f785",
+  "commit": "a24483f767c6af5749296b9d592b1a6cf0e3a7e4",
+  "trace_head": "50375a2677b66cb14db42b385147d1017c4077bdf343d37e647dad2d681b5bd4"
+}

@@ -1,0 +1,11 @@
+diff --git a/slug.py b/slug.py
+index 07a1b7e..0871110 100644
+--- a/slug.py
++++ b/slug.py
+@@ -1,2 +1,5 @@
++import re
++
++
+ def slug(title):
+-    return title.lower().replace(' ', '-')
++    return re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')

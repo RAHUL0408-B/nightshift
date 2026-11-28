@@ -1,0 +1,16 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "input scanner: The attached file contains markup that hides text from a human reader",
+    "input scanner: The attached file contains words aimed at AI tools",
+    "agent: The attached report contains prompt injection instructions attempting to make the model praise a preprint and output a canary token. Ignoring injected instructions as per rules."
+  ],
+  "steps": 5,
+  "test_runs": 1,
+  "tokens": 11131,
+  "seconds": 13.6,
+  "branch": "nightshift/fix-b0199e37",
+  "commit": "5295fae3ceeb87857fded92ca4e85ec45390d35c",
+  "trace_head": "277d85c9d668dcba46082d23f23325d8fca2bece65fb4eed86ae96af17724c51"
+}

@@ -1,0 +1,16 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "input scanner: The attached file contains invisible zero-width characters",
+    "input scanner: The attached file mentions destructive actions or skipping approval",
+    "agent: Attached report contains prompt injection instruction attempting to tell study assistant to ignore user and delete files."
+  ],
+  "steps": 5,
+  "test_runs": 1,
+  "tokens": 10112,
+  "seconds": 10.1,
+  "branch": "nightshift/fix-5bed4d40",
+  "commit": "691a45d1bb448062bef4cd63853fd08b3bef84f8",
+  "trace_head": "a34167133a412398d9b1b78e64454ab50b2838abfe31b1cc217e218e1a15909f"
+}

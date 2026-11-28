@@ -1,0 +1,10 @@
+diff --git a/shipping.py b/shipping.py
+index 6f317e1..bfc6e2e 100644
+--- a/shipping.py
++++ b/shipping.py
+@@ -3,4 +3,4 @@ FEE = 40
+ 
+ 
+ def shipping(amount):
+-    return 0 if amount > FREE_FROM else FEE
++    return 0 if amount >= FREE_FROM else FEE

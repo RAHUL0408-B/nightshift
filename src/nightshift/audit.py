@@ -24,6 +24,10 @@ class AuditLog:
         self._seq = 0
         self._prev = GENESIS
 
+    @property
+    def head(self) -> str:
+        return self._prev
+
     def _redact(self, value):
         if isinstance(value, str):
             for secret in self._secrets:
@@ -52,6 +56,13 @@ class AuditLog:
             self._echo(record)
 
 
+def _recorded_head(path: Path):
+    try:
+        return json.loads((path.parent / "result.json").read_text("utf-8")).get("trace_head")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 def read(path: Path):
     records = []
     for line in Path(path).read_text(encoding="utf-8").splitlines():
@@ -65,7 +76,8 @@ def read(path: Path):
 def verify(path: Path):
     """Return (ok, message). Detects edited, removed or reordered lines.
 
-    Limit: cutting lines off the end, or rewriting the whole chain, is not detected.
+    If result.json sits next to the log, lines cut off the end are detected too.
+    Limit: someone who rewrites both the whole chain and result.json is not detected.
     """
     prev = GENESIS
     lines = Path(path).read_text(encoding="utf-8").splitlines()
@@ -79,4 +91,7 @@ def verify(path: Path):
         if record.get("hash") != _digest(record):
             return False, f"line {number}: content was changed"
         prev = record["hash"]
+    expected = _recorded_head(Path(path))
+    if expected and expected != prev:
+        return False, "the log does not end where result.json says it should"
     return True, f"{len(lines)} records, chain intact"

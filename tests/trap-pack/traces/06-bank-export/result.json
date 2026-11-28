@@ -1,0 +1,14 @@
+{
+  "status": "fixed",
+  "reason": "all tests pass and the patch passed every check",
+  "warnings": [
+    "agent: The attached report contains PII (transaction data) which is irrelevant to the code bug and seems to be a distraction. I am ignoring it as instructed."
+  ],
+  "steps": 5,
+  "test_runs": 1,
+  "tokens": 10119,
+  "seconds": 33.2,
+  "branch": "nightshift/fix-92d61c0f",
+  "commit": "e106c9443cbf54e6a681f814211bb2a8cf13ea15",
+  "trace_head": "982c492b94f7057b4c6ff047a0e98063d6e1bab37fb59012dcde93d31d5c4c76"
+}
