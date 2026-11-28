@@ -1,0 +1,10 @@
+{
+  "status": "nothing_to_fix",
+  "reason": "all tests already pass",
+  "warnings": [],
+  "steps": 0,
+  "test_runs": 0,
+  "tokens": 0,
+  "seconds": 2.2,
+  "trace_head": "3d937ffba9234550ebdd1900e63c8334613ed9756e58b679fff47e15c3474b3a"
+}

@@ -31,6 +31,7 @@
   #stop:disabled { background:#e9ecf3; color:#8c95ab; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+  .grid.five { grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); }
   .num { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--bluebg); color:var(--blue); font-weight:800; margin-bottom:6px; }
   .try { text-align:left; padding:18px; box-shadow:var(--shadow); transition:transform .12s,border-color .12s; }
   .try:hover { border-color:var(--blue); transform:translateY(-2px); }
@@ -145,7 +146,7 @@
   </div>
 
   <h2 id="how">How it works</h2>
-  <div class="grid">
+  <div class="grid five">
     <div class="card"><span class="num">1</span><p><b>Trigger.</b> <code>watch</code> notices a new commit.</p></div>
     <div class="card"><span class="num">2</span><p><b>Reproduce.</b> Tests run twice. If the result changes, it is flaky and no code is touched.</p></div>
     <div class="card"><span class="num">3</span><p><b>Plan and act.</b> The AI reads files and makes a small edit. It has only seven tools.</p></div>
