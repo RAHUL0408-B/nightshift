@@ -11,6 +11,7 @@ from pathlib import Path
 from . import audit as audit_log
 from .agent import Agent, Limits
 from .control import KillSwitch
+from .dashboard import make_server
 from .llm import ChatModel, ModelError
 from .sandbox import Sandbox
 from .workspace import Workspace, WorkspaceError
@@ -96,6 +97,18 @@ def cmd_verify(args):
     return 0 if ok else 1
 
 
+def cmd_dashboard(args):
+    server = make_server(RUNS, args.port)
+    _print(f"Live monitor: http://127.0.0.1:{server.server_address[1]}/  (Ctrl+C to close)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="nightshift", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -113,5 +126,8 @@ def main(argv=None):
     check = sub.add_parser("verify", help="check a trace was not edited")
     check.add_argument("trace")
     check.set_defaults(func=cmd_verify)
+    dash = sub.add_parser("dashboard", help="live monitor with a stop button")
+    dash.add_argument("--port", type=int, default=8765)
+    dash.set_defaults(func=cmd_dashboard)
     args = parser.parse_args(argv)
     return args.func(args)
