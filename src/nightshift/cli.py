@@ -131,7 +131,7 @@ def cmd_stop(_args):
     for name in stopped:
         _print(f"STOP sent to run {name}")
     if not stopped:
-        _print("No active run found.")
+        _print("No active run found. Any commit watcher has been told to stop.")
     return 0
 
 
