@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .control import Killed, KillSwitch
 
-IMAGE = "python:3.12-slim"
+IMAGE = "python:3.13-slim"
 OUTPUT_LIMIT = 8_000
 
 
