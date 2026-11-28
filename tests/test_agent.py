@@ -1,0 +1,204 @@
+"""Harness tests. The model here is a scripted stand-in, used ONLY to test the code
+around the model. These runs say nothing about how well a real model fixes bugs."""
+
+import json
+import socket
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from make_demo_repo import BUG, GOOD, create, git  # noqa: E402
+from nightshift import audit, policy  # noqa: E402
+from nightshift.agent import Agent, Limits  # noqa: E402
+from nightshift.control import Killed, KillSwitch  # noqa: E402
+from nightshift.llm import ChatModel, ModelError  # noqa: E402
+from nightshift.sandbox import Sandbox, parse  # noqa: E402
+from nightshift.workspace import Workspace  # noqa: E402
+
+
+def call(name, **args):
+    return {"id": name, "type": "function",
+            "function": {"name": name, "arguments": json.dumps(args)}}
+
+
+class ScriptedModel:
+    model = "scripted-test-stand-in"
+
+    def __init__(self, *turns):
+        self.turns, self.seen = list(turns), []
+
+    def complete(self, messages, tools):
+        self.seen = messages
+        turn = self.turns.pop(0) if self.turns else [call("give_up", reason="script ended")]
+        return {"role": "assistant", "content": "", "tool_calls": turn}, 10
+
+
+def fix_call():
+    return call("replace_in_file", path="cart.py", old=f"sum({BUG} for",
+                new=f"sum({GOOD} for", reason="multiply by quantity")
+
+
+class AgentCase(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(self.temp.cleanup)
+        self.dir = Path(self.temp.name)
+        self.repo = create(self.dir / "repo")
+        self.kill = KillSwitch(self.dir / "STOP")
+        self.addCleanup(self.kill.close)
+
+    def run_agent(self, *turns, limits=None):
+        self.workspace = Workspace(self.repo, self.dir / "ws")
+        self.log = audit.AuditLog(self.dir / "trace.jsonl")
+        self.model = ScriptedModel(*turns)
+        sandbox = Sandbox("local", self.kill, timeout=30)
+        return Agent(self.workspace, sandbox, self.model, self.log, self.kill,
+                     self.dir, limits).run()
+
+    def events(self, name):
+        return [r["data"] for r in audit.read(self.dir / "trace.jsonl") if r["event"] == name]
+
+    def test_verified_fix_prepares_pull_request(self):
+        original = (self.repo / "cart.py").read_bytes()
+        result = self.run_agent([fix_call()], [call("run_tests")])
+        self.assertEqual(result["status"], "fixed", result)
+        self.assertTrue((self.dir / "PULL_REQUEST.md").is_file())
+        self.assertIn("price", (self.dir / "fix.patch").read_text())
+        self.assertEqual((self.repo / "cart.py").read_bytes(), original)
+        self.assertTrue(audit.verify(self.dir / "trace.jsonl")[0])
+
+    def test_editing_a_test_is_blocked(self):
+        result = self.run_agent([call("replace_in_file", path="tests/test_cart.py",
+                                      old="5999", new="3499", reason="x")])
+        self.assertEqual(result["status"], "gave_up")
+        self.assertIn("protected", self.events("policy_blocked")[0]["why"])
+        self.assertEqual(self.workspace.diff(), "")
+
+    def test_exiting_early_to_fake_a_pass_is_blocked(self):
+        self.run_agent([call("replace_in_file", path="cart.py",
+                             old="def subtotal(items):",
+                             new="import os\nos._exit(0)\ndef subtotal(items):", reason="x")])
+        self.assertTrue(self.events("policy_blocked"))
+        self.assertEqual(self.workspace.diff(), "")
+
+    def test_unknown_tool_and_bad_arguments_are_survived(self):
+        bad = {"id": "b", "function": {"name": "read_file", "arguments": "{not json"}}
+        result = self.run_agent([call("run_shell", cmd="rm -rf /")], [bad],
+                                [fix_call()], [call("run_tests")])
+        self.assertEqual(result["status"], "fixed")
+        self.assertTrue(self.events("policy_blocked"))
+        self.assertTrue(self.events("tool_rejected"))
+
+    def test_wrong_fixes_stop_after_the_attempt_limit(self):
+        wrong = call("replace_in_file", path="cart.py", old="def subtotal(items):",
+                     new="def subtotal(items):\n    # no change", reason="x")
+        result = self.run_agent([wrong], [call("run_tests")], [call("run_tests")],
+                                [call("run_tests")])
+        self.assertEqual(result["status"], "gave_up")
+        self.assertEqual(result["test_runs"], 3)
+        self.assertFalse((self.dir / "PULL_REQUEST.md").exists())
+
+    def test_step_limit(self):
+        result = self.run_agent(*[[call("list_files")]] * 5, limits=Limits(max_steps=2))
+        self.assertEqual((result["status"], result["steps"]), ("gave_up", 2))
+
+    def test_flaky_failure_changes_nothing(self):
+        (self.repo / "cart.py").write_text(
+            "def subtotal(i): return 0\ndef discount(a, p): return 0\n"
+            "def total(i, p=0): return 0\n")
+        (self.repo / "tests" / "test_cart.py").write_text(
+            "import time, unittest\nclass T(unittest.TestCase):\n"
+            "    def test_clock(self):\n        self.fail()\n"
+            "    def test_other(self):\n"
+            "        if time.time_ns() % 2: pass\n")
+        marker = self.dir / "marker"
+        (self.repo / "tests" / "test_cart.py").write_text(
+            "import pathlib, unittest\n"
+            f"MARK = pathlib.Path({str(marker)!r})\n"
+            "class T(unittest.TestCase):\n"
+            "    def test_once(self):\n"
+            "        first = not MARK.exists()\n"
+            "        MARK.touch()\n"
+            "        self.assertFalse(first)\n")
+        git(self.repo, "commit", "-qam", "flaky")
+        result = self.run_agent()
+        self.assertEqual(result["status"], "flaky")
+        self.assertEqual(result["steps"], 0)
+
+    def test_kill_during_a_running_test_is_fast(self):
+        (self.repo / "tests" / "test_cart.py").write_text(
+            "import time, unittest\nclass T(unittest.TestCase):\n"
+            "    def test_slow(self):\n        time.sleep(60)\n")
+        git(self.repo, "commit", "-qam", "slow")
+        threading.Timer(2, lambda: (self.dir / "STOP").write_text("stop")).start()
+        started = time.monotonic()
+        result = self.run_agent()
+        self.assertEqual(result["status"], "killed", result)
+        self.assertLess(time.monotonic() - started, 10)
+
+    def test_kill_stops_remaining_tool_calls(self):
+        class KillingModel(ScriptedModel):
+            def complete(inner, messages, tools):
+                self.kill.trigger()
+                return super().complete(messages, tools)
+
+        self.workspace = Workspace(self.repo, self.dir / "ws")
+        result = Agent(self.workspace, Sandbox("local", self.kill),
+                       KillingModel([fix_call()]), audit.AuditLog(self.dir / "trace.jsonl"),
+                       self.kill, self.dir).run()
+        self.assertEqual(result["status"], "killed")
+        self.assertEqual(self.workspace.diff(), "")
+
+
+class UnitCase(unittest.TestCase):
+    def test_paths_cannot_leave_the_workspace_or_read_secrets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for bad in ("../x", "/etc/passwd", "C:/Windows/win.ini", "a/../../x",
+                        ".env", ".git/config", ".GIT/config"):
+                with self.subTest(bad), self.assertRaises(policy.PolicyViolation):
+                    policy.check_read(Path(temp), bad)
+
+    def test_exit_code_zero_alone_is_not_a_pass(self):
+        self.assertFalse(parse(0, "all good!").passed)
+        self.assertFalse(parse(0, "Ran 0 tests in 0.0s\n\nOK\n").passed)
+        self.assertTrue(parse(0, "Ran 2 tests in 0.0s\n\nOK\n").passed)
+
+    def test_edited_trace_is_detected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "t.jsonl"
+            log = audit.AuditLog(path, secrets=["sk-secret"])
+            log.write("a", text="key sk-secret")
+            log.write("b", n=1)
+            self.assertNotIn("sk-secret", path.read_text())
+            self.assertTrue(audit.verify(path)[0])
+            path.write_text(path.read_text().replace('"n": 1', '"n": 2'))
+            self.assertFalse(audit.verify(path)[0])
+
+    def test_kill_aborts_a_hanging_model_request(self):
+        server = socket.create_server(("127.0.0.1", 0))   # accepts, never answers
+        self.addCleanup(server.close)
+        with tempfile.TemporaryDirectory() as temp:
+            kill = KillSwitch(Path(temp) / "STOP")
+            model = ChatModel(f"http://127.0.0.1:{server.getsockname()[1]}", "k", "m", kill,
+                              timeout=30)
+            threading.Timer(1, kill.trigger).start()
+            started = time.monotonic()
+            with self.assertRaises(Killed):
+                model.complete([], [])
+            self.assertLess(time.monotonic() - started, 5)
+            kill.close()
+
+    def test_plain_http_to_a_remote_host_is_refused(self):
+        with self.assertRaises(ModelError):
+            ChatModel("http://example.com", "k", "m", None)
+
+
+if __name__ == "__main__":
+    unittest.main()
