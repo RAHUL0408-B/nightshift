@@ -270,6 +270,47 @@ class UnitCase(unittest.TestCase):
             ChatModel("http://example.com", "k", "m", None)
 
 
+class AppCase(unittest.TestCase):
+    """The local app and its demo data."""
+
+    def test_real_demo_needs_the_token_and_a_known_bug(self):
+        import threading
+        import urllib.error
+        import urllib.request
+        from nightshift.dashboard import bug_ids, make_server
+        with tempfile.TemporaryDirectory() as temp:
+            server = make_server(Path(temp), 0)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{server.server_address[1]}"
+
+            def post(path, token):
+                request = urllib.request.Request(base + path, data=b"",
+                                                 headers={"X-Stop-Token": token})
+                try:
+                    return urllib.request.urlopen(request, timeout=5).status
+                except urllib.error.HTTPError as error:
+                    error.close()
+                    return error.code
+            try:
+                self.assertEqual(post("/real/" + bug_ids()[0], "wrong"), 403)
+                self.assertEqual(post("/real/..%2F..%2Fsecret", server.token), 404)
+                self.assertEqual(post("/real/not-a-bug", server.token), 404)
+            finally:
+                server.shutdown()
+                server.server_close()
+
+    def test_demo_data_and_online_page_match_the_saved_runs(self):
+        import json
+        import build_demo
+        data = build_demo.build()
+        saved = json.loads(build_demo.DATA.read_text(encoding="utf-8"))
+        self.assertEqual(saved, json.loads(json.dumps(data)),
+                         "run: python scripts/build_demo.py")
+        self.assertEqual(build_demo.ONLINE.read_text(encoding="utf-8"),
+                         build_demo.online_page(data), "run: python scripts/build_demo.py")
+        self.assertTrue(all(r["chain_ok"] for r in data["recordings"].values()))
+
+
 class PracticeCase(unittest.TestCase):
     """The three practice runs must end the way the page says they will."""
 

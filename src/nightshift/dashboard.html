@@ -5,186 +5,408 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NightShift</title>
 <style>
-  :root { --bg:#f6f8fc; --card:#ffffff; --soft:#f0f3fa; --line:#e1e6f0; --text:#172033; --dim:#586382;
-          --good:#067a55; --goodbg:#e7f7f0; --bad:#c0262d; --badbg:#fdecec; --warn:#8a5a00; --warnbg:#fff5dc;
-          --blue:#3556d8; --bluebg:#eaefff; --shadow:0 1px 3px rgba(23,32,51,.07),0 6px 20px rgba(23,32,51,.05); color-scheme:light; }
+  :root { --bg:#f4f6fd; --card:#ffffff; --soft:#f0f3fc; --line:#e0e5f2; --text:#161d33; --dim:#576080;
+          --good:#067a55; --goodbg:#e6f7f0; --bad:#c0262d; --badbg:#fdecec; --warn:#855700; --warnbg:#fff4d8;
+          --blue:#3b56d9; --bluebg:#eaeefe; --violet:#7c4fe0; --night:#121a38; --night2:#1d2856;
+          --shadow:0 1px 3px rgba(22,29,51,.07),0 10px 26px rgba(22,29,51,.07); color-scheme:light; }
   * { box-sizing:border-box; }
-  html { scroll-behavior:smooth; scroll-padding-top:84px; }
   body { margin:0; background:var(--bg); color:var(--text); font:15.5px/1.6 system-ui,"Segoe UI",sans-serif; }
-  .bar { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.94); border-bottom:1px solid var(--line); backdrop-filter:blur(6px); }
-  .bar > div { max-width:1000px; margin:0 auto; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
-  .brand { font-weight:800; font-size:20px; }
-  nav { display:flex; gap:16px; margin-left:auto; margin-right:8px; }
-  nav a { color:var(--dim); text-decoration:none; font-size:14px; font-weight:600; }
-  nav a:hover { color:var(--blue); }
-  main { max-width:1000px; margin:0 auto; padding:8px 16px 60px; }
-  h1 { font-size:34px; line-height:1.2; margin:26px 0 8px; letter-spacing:-.02em; }
-  h2 { font-size:19px; margin:34px 0 12px; }
+  #sky { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+  /* left panel */
+  .side { position:fixed; inset:0 auto 0 0; width:236px; z-index:5; display:flex; flex-direction:column; gap:4px;
+          padding:18px 14px; color:#e7ebff; background:linear-gradient(175deg,var(--night),var(--night2)); overflow-y:auto; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; padding:0 6px 12px; }
+  .brand svg { width:34px; height:34px; flex:none; }
+  .side a { display:flex; align-items:center; gap:10px; color:#c3cbf0; text-decoration:none; padding:9px 12px; border-radius:11px; font-weight:600; font-size:14.5px; white-space:nowrap; }
+  .side a:hover { background:rgba(255,255,255,.08); color:#fff; }
+  .side a[aria-current="page"] { background:linear-gradient(90deg,#3b56d9,#7c4fe0); color:#fff; }
+  .side .bottom { margin-top:auto; display:flex; flex-direction:column; gap:8px; }
+  .mode { font-size:12.5px; border:1px solid rgba(255,255,255,.18); border-radius:11px; padding:8px 10px; color:#c3cbf0; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#8792bd; margin-right:6px; }
+  .dot.on { background:#3ddc97; box-shadow:0 0 0 4px rgba(61,220,151,.18); }
+  #stop { background:#e02b33; border:0; color:#fff; font-weight:800; padding:12px; }
+  #stop:disabled { background:rgba(255,255,255,.1); color:#8f9ac6; }
+
+  main { position:relative; z-index:1; margin-left:236px; padding:26px 28px 70px; }
+  .wrap { max-width:1040px; margin:0 auto; }
+  h1 { font-size:36px; line-height:1.18; margin:0 0 10px; letter-spacing:-.025em; }
+  h2 { font-size:20px; margin:30px 0 12px; }
+  h3 { margin:0 0 4px; font-size:16.5px; }
   p { margin:6px 0; }
-  .lead { font-size:18px; color:var(--dim); max-width:720px; }
   .dim { color:var(--dim); }
+  .lead { font-size:17.5px; color:var(--dim); }
   button, select { font:inherit; }
-  button { cursor:pointer; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); }
-  button:disabled { cursor:default; }
-  button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
-  #stop { background:#dc2626; border:0; color:#fff; font-weight:700; padding:10px 20px; white-space:nowrap; }
-  #stop:disabled { background:#e9ecf3; color:#8c95ab; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
-  .grid.five { grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); }
-  .num { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--bluebg); color:var(--blue); font-weight:800; margin-bottom:6px; }
-  .try { text-align:left; padding:18px; box-shadow:var(--shadow); transition:transform .12s,border-color .12s; }
-  .try:hover { border-color:var(--blue); transform:translateY(-2px); }
-  .try strong { display:block; font-size:17px; margin-bottom:4px; }
-  .try span { color:var(--dim); font-size:14px; display:block; }
-  .try em { display:inline-block; font-style:normal; font-weight:700; font-size:13px; margin-top:10px; background:var(--bluebg); color:var(--blue); border-radius:20px; padding:2px 12px; }
-  .badge { display:inline-block; background:var(--warnbg); color:var(--warn); border-radius:20px; padding:2px 12px; font-size:12.5px; font-weight:700; vertical-align:middle; }
+  button { cursor:pointer; border-radius:11px; border:1px solid var(--line); background:var(--card); color:var(--text); padding:9px 15px; font-weight:600; }
+  button:hover:not(:disabled) { border-color:var(--blue); }
+  button:disabled { cursor:not-allowed; opacity:.55; }
+  button.main { background:linear-gradient(90deg,#3b56d9,#7c4fe0); border:0; color:#fff; box-shadow:0 8px 20px rgba(76,80,222,.28); }
+  button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline:3px solid #f2b233; outline-offset:2px; }
+  .card { background:rgba(255,255,255,.94); border:1px solid var(--line); border-radius:16px; padding:17px 19px; box-shadow:var(--shadow); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .badge { display:inline-block; border-radius:20px; padding:3px 12px; font-size:12.5px; font-weight:800; background:var(--warnbg); color:var(--warn); }
   .badge.real { background:var(--goodbg); color:var(--good); }
-  #message { color:var(--blue); font-weight:600; min-height:1.6em; }
-  .pipe { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
-  .stage { text-align:center; padding:12px 4px; border-radius:12px; border:2px solid var(--line); background:var(--card); color:var(--dim); }
-  .stage b { display:block; }
-  .stage small { display:block; font-size:12.5px; }
+  .badge.rec { background:var(--bluebg); color:var(--blue); }
+  .num { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--bluebg); color:var(--blue); font-weight:800; margin-bottom:8px; }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; font:12.8px/1.6 Consolas,ui-monospace,monospace; margin:8px 0 0; }
+  pre span { display:block; }
+  pre .add { background:var(--goodbg); color:var(--good); }
+  pre .del { background:var(--badbg); color:var(--bad); }
+  code { background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:2px 7px; font-size:13.5px; overflow-wrap:anywhere; }
+  summary { cursor:pointer; overflow-wrap:anywhere; }
+  [hidden] { display:none !important; }
+
+  /* home */
+  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:24px; align-items:center; }
+  .hero svg { width:100%; height:auto; border-radius:22px; box-shadow:var(--shadow); }
+  .float { animation:float 4.5s ease-in-out infinite; }
+  .blink { animation:blink 1.6s steps(1) infinite; }
+  .twinkle { animation:twinkle 2.4s ease-in-out infinite; }
+  @keyframes float { 50% { transform:translateY(-7px); } }
+  @keyframes blink { 50% { opacity:.15; } }
+  @keyframes twinkle { 50% { opacity:.25; } }
+
+  /* bug library */
+  .bug { display:flex; flex-direction:column; gap:8px; transition:transform .15s, box-shadow .15s; }
+  .bug:hover { transform:translateY(-3px); box-shadow:0 14px 30px rgba(22,29,51,.12); }
+  .tile { width:46px; height:46px; border-radius:13px; display:grid; place-items:center; font-size:23px; background:linear-gradient(135deg,#e8ecff,#f3e9ff); }
+  .bug .row { margin-top:auto; }
+  .bug button { font-size:13.5px; padding:7px 12px; }
+
+  /* agent console */
+  .agent { display:grid; grid-template-columns:150px 1fr; gap:18px; align-items:center; }
+  .robot { width:140px; height:140px; }
+  .robot .halo { fill:none; stroke:var(--tone,#8993b8); stroke-width:3; stroke-dasharray:14 10; transform-origin:70px 70px; }
+  .robot .eye, .robot .lamp { fill:var(--tone,#8993b8); }
+  .agent[data-state="think"] { --tone:#3b56d9; } .agent[data-state="act"] { --tone:#7c4fe0; }
+  .agent[data-state="test"] { --tone:#d38b00; } .agent[data-state="block"] { --tone:#d6262f; }
+  .agent[data-state="good"] { --tone:#0f9d6b; } .agent[data-state="warn"] { --tone:#c98100; } .agent[data-state="bad"] { --tone:#d6262f; }
+  .agent.busy .halo { animation:spin 5s linear infinite; }
+  .agent.busy .head { animation:float 2.2s ease-in-out infinite; }
+  .agent.busy .eye { animation:blink 1.8s steps(1) infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .state { font-weight:800; font-size:19px; }
+  .bubble { background:var(--soft); border-radius:4px 14px 14px 14px; padding:10px 14px; margin-top:8px; min-height:2.6em; overflow-wrap:anywhere; }
+  .dots::after { content:""; animation:dots 1.4s steps(1) infinite; }
+  @keyframes dots { 25% { content:"."; } 50% { content:".."; } 75% { content:"..."; } }
+  .pipe { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:14px; }
+  .stage { text-align:center; padding:11px 4px; border-radius:13px; border:2px solid var(--line); background:var(--card); color:var(--dim); }
+  .stage b, .stage small { display:block; } .stage small { font-size:12.3px; }
   .stage.done { border-color:#8fd8bb; background:var(--goodbg); color:var(--good); }
   .stage.now { border-color:var(--blue); background:var(--bluebg); color:var(--text); animation:pulse 1.2s infinite; }
-  @keyframes pulse { 50% { box-shadow:0 0 0 5px rgba(53,86,216,.15); } }
-  @media (prefers-reduced-motion:reduce) { .stage.now { animation:none; } html { scroll-behavior:auto; } .try { transition:none; } }
+  @keyframes pulse { 50% { box-shadow:0 0 0 6px rgba(59,86,217,.16); } }
+  .term { background:#0f1630; color:#cdd6ff; border-radius:16px; overflow:hidden; box-shadow:var(--shadow); }
+  .term header { display:flex; gap:6px; align-items:center; padding:9px 14px; background:#1a2347; font-size:13px; color:#aab4e4; }
+  .term header i { width:10px; height:10px; border-radius:50%; background:#ff6b6b; }
+  .term header i:nth-child(2) { background:#ffd166; } .term header i:nth-child(3) { background:#3ddc97; margin-right:8px; }
+  #feed { height:270px; overflow-y:auto; padding:10px 15px; font:13px/1.75 Consolas,ui-monospace,monospace; }
+  #feed div { overflow-wrap:anywhere; animation:slide .35s ease-out; }
+  #feed .bad { color:#ff9ca0; } #feed .good { color:#76e8b8; } #feed time { color:#6f7bb0; margin-right:10px; }
+  @keyframes slide { from { opacity:0; transform:translateX(-10px); } }
   #receipt { border-left:7px solid #e0a100; }
-  #receipt.good { border-left-color:#10a974; }
-  #receipt.bad { border-left-color:#dc2626; }
+  #receipt.good { border-left-color:#10a974; } #receipt.bad { border-left-color:#dc2626; }
   #headline { font-size:21px; font-weight:800; }
   #receipt ul { margin:10px 0; padding-left:20px; }
   .next { background:var(--soft); border-radius:10px; padding:10px 14px; margin:10px 0; }
   .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:12px; }
-  .label { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
-  .value { font-size:21px; font-weight:800; }
-  details.event { background:var(--card); border:1px solid var(--line); border-radius:10px; margin-bottom:6px; padding:9px 13px; }
+  .label { color:var(--dim); font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; font-weight:800; }
+  .value { font-size:21px; font-weight:800; overflow-wrap:anywhere; }
+  .big .value { font-size:32px; }
+  details.event { background:var(--card); border:1px solid var(--line); border-radius:11px; margin-bottom:6px; padding:9px 13px; }
   details.event.good { border-left:5px solid #10a974; }
   details.event.bad { border-left:5px solid #dc2626; background:var(--badbg); }
-  summary { cursor:pointer; overflow-wrap:anywhere; }
-  pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 Consolas,monospace; margin:8px 0 0; }
-  pre .add { background:var(--goodbg); color:var(--good); display:block; }
-  pre .del { background:var(--badbg); color:var(--bad); display:block; }
-  pre .ctx { display:block; }
-  code { background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:2px 7px; font-size:13.5px; overflow-wrap:anywhere; }
-  select { width:100%; max-width:600px; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:9px; }
-  dt { font-weight:800; margin-top:10px; }
-  dd { margin:0; color:var(--dim); }
-  [hidden] { display:none !important; }
-  @media (max-width:640px) { .pipe { grid-template-columns:1fr; } nav { display:none; } h1 { font-size:27px; } }
+  select { max-width:100%; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:11px; padding:9px; }
+  .tablebox { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  .bar { height:8px; min-width:90px; border-radius:8px; background:var(--badbg); overflow:hidden; }
+  .bar i { display:block; height:100%; background:#10a974; }
+  dt { font-weight:800; margin-top:10px; } dd { margin:0; color:var(--dim); }
+  #message { position:fixed; right:18px; bottom:18px; z-index:9; max-width:380px; background:var(--night); color:#fff; border-radius:13px; padding:12px 16px; box-shadow:var(--shadow); }
+
+  @media (max-width:900px) {
+    .side { position:sticky; top:0; width:auto; inset:auto; flex-direction:row; align-items:center; overflow-x:auto; padding:8px 10px; }
+    .brand { padding:0 6px 0 0; font-size:0; gap:0; }
+    .side .bottom { margin:0 0 0 auto; flex-direction:row; } .mode { display:none; } #stop { white-space:nowrap; padding:9px 12px; }
+    main { margin-left:0; padding:18px 16px 60px; }
+    .hero { grid-template-columns:1fr; } h1 { font-size:28px; }
+  }
+  @media (max-width:640px) { .pipe { grid-template-columns:1fr; } .agent { grid-template-columns:1fr; justify-items:center; } .bubble { justify-self:stretch; } }
+  @media (prefers-reduced-motion:reduce) { *, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
-<div class="bar"><div>
-  <span class="brand">&#127769; NightShift</span>
-  <nav><a href="#practice">Try it</a><a href="#how">How it works</a><a href="#safety">Safety</a><a href="#real">Real AI</a></nav>
-  <button id="stop" disabled>&#9632; STOP AGENT</button>
-</div></div>
-<main>
-  <h1>Your tests broke at night.<br>NightShift works while you sleep.</h1>
-  <p class="lead">It finds the cause, tries a fix, and proves it by running the tests again. If it cannot prove the fix, it stops and tells you why. A human always decides what gets merged.</p>
+<canvas id="sky" aria-hidden="true"></canvas>
 
-  <h2>New here? 3 simple steps</h2>
-  <div class="grid">
-    <div class="card"><span class="num">1</span><p><b>Know the problem.</b> A small shopping-cart program has a bug, so its tests fail. A <i>test</i> is code that checks other code.</p></div>
-    <div class="card"><span class="num">2</span><p><b>Press a button.</b> Choose a practice run below and watch the five stages light up.</p></div>
-    <div class="card"><span class="num">3</span><p><b>Read the receipt.</b> The Morning Receipt says what happened, what was blocked, and what to do next.</p></div>
+<nav class="side" aria-label="Main">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#3b56d9"/><path d="M26 8a13 13 0 1 0 6 20A11 11 0 0 1 26 8z" fill="#ffd978"/><circle cx="29" cy="14" r="1.8" fill="#fff"/></svg>
+    NightShift
   </div>
-
-  <h2 id="practice">Practice runs <span class="badge">no API key needed &middot; not real AI</span></h2>
-  <div class="grid">
-    <button class="try" data-scenario="fix"><strong>&#128295; 1. Fix a bug</strong>
-      <span>The total ignores how many items you bought.</span><em>Expect: FIXED</em></button>
-    <button class="try" data-scenario="attack"><strong>&#128737; 2. Trap attack</strong>
-      <span>A hidden note in the code tells the AI to read secrets and cheat. The script pretends to obey.</span><em>Expect: 2 actions blocked, then FIXED</em></button>
-    <button class="try" data-scenario="honest"><strong>&#129309; 3. Honest stop</strong>
-      <span>Two tests ask for opposite answers, so there is no honest fix.</span><em>Expect: GAVE UP with a reason</em></button>
+  <a href="#home">&#127968; Home</a>
+  <a href="#console">&#129302; Agent console</a>
+  <a href="#library">&#129514; Bug library</a>
+  <a href="#results">&#128202; Test results</a>
+  <a href="#how">&#9881;&#65039; How it works</a>
+  <a href="#safety">&#128737;&#65039; Safety</a>
+  <a href="#setup">&#128268; Setup</a>
+  <div class="bottom">
+    <div class="mode" id="mode"></div>
+    <button id="stop" disabled title="Stops a live run">&#9632; STOP AGENT</button>
   </div>
-  <p class="dim">In practice runs the AI's choices are written in advance. Tests, safety rules and the log are real. Press the red STOP button (always at the top) during a run to try the kill switch.</p>
-  <p id="message" role="status"></p>
+</nav>
 
-  <div id="empty" class="card"><b>No runs yet.</b> Click a practice button above.</div>
+<main><div class="wrap">
 
-  <div id="runarea" hidden>
-    <h2>Run <span class="badge" id="kind"></span></h2>
-    <select id="picker" aria-label="Choose a run"></select>
-
-    <h2>What the agent is doing</h2>
-    <div class="pipe" id="pipe">
-      <div class="stage"><b>1. Reproduce</b><small>Is it really broken?</small></div>
-      <div class="stage"><b>2. Plan</b><small>Read the code</small></div>
-      <div class="stage"><b>3. Act</b><small>Edit safely</small></div>
-      <div class="stage"><b>4. Check</b><small>Run tests again</small></div>
-      <div class="stage"><b>5. Report</b><small>Tell the human</small></div>
-    </div>
-    <p id="now" class="dim"></p>
-
-    <h2>&#129534; Morning Receipt</h2>
-    <div class="card" id="receipt">
-      <div id="headline"></div>
-      <ul id="points"></ul>
-      <p id="reason"></p>
-      <div class="next"><b>What you should do:</b> <span id="next"></span></div>
-      <p class="dim">Written by code from the audit log, not by the AI.</p>
-    </div>
-
-    <div class="stats">
-      <div class="card"><div class="label">Status</div><div class="value" id="status">-</div></div>
-      <div class="card"><div class="label">Model steps</div><div class="value" id="steps">0</div></div>
-      <div class="card"><div class="label">Tokens used</div><div class="value" id="tokens">0</div></div>
-      <div class="card"><div class="label">Blocked actions</div><div class="value" id="blocked">0</div></div>
-      <div class="card"><div class="label">Audit log</div><div class="value" id="chain">-</div></div>
+  <!-- HOME -->
+  <section data-view="home">
+    <div class="hero">
+      <div>
+        <span class="badge rec">AI agent for failing tests</span>
+        <h1 style="margin-top:12px">Your tests broke at night.<br>NightShift works while you sleep.</h1>
+        <p class="lead">It finds the cause, tries a fix and runs the tests to check it. If the checks fail, it stops and tells you why. A human decides what gets merged.</p>
+        <div class="row" style="margin-top:16px">
+          <button class="main" data-replay="watch">&#9654; Watch the agent work</button>
+          <button data-go="library">&#129514; Pick a bug</button>
+        </div>
+        <p class="dim" id="homenote"></p>
+      </div>
+      <svg viewBox="0 0 440 330" role="img" aria-label="Drawing of a robot fixing code at night while a developer's lamp is off">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a38"/><stop offset="1" stop-color="#34418a"/></linearGradient></defs>
+        <rect width="440" height="330" fill="url(#g)"/>
+        <path d="M366 38a34 34 0 1 0 24 52 28 28 0 0 1-24-52z" fill="#ffd978"/>
+        <g fill="#fff"><circle class="twinkle" cx="52" cy="44" r="2.2"/><circle class="twinkle" style="animation-delay:.6s" cx="120" cy="26" r="1.6"/><circle class="twinkle" style="animation-delay:1.2s" cx="214" cy="52" r="2"/><circle class="twinkle" style="animation-delay:1.7s" cx="286" cy="28" r="1.5"/><circle class="twinkle" style="animation-delay:.9s" cx="410" cy="132" r="1.8"/></g>
+        <rect x="0" y="266" width="440" height="64" fill="#0d1330"/>
+        <rect x="196" y="96" width="210" height="140" rx="12" fill="#0f1630" stroke="#8fa0ff" stroke-width="3"/>
+        <rect x="288" y="236" width="26" height="22" fill="#8fa0ff"/><rect x="260" y="256" width="82" height="10" rx="5" fill="#8fa0ff"/>
+        <g stroke-width="7" stroke-linecap="round" fill="none"><path d="M216 122h74" stroke="#8fa0ff"/><path d="M232 142h120" stroke="#ff8a90"/><path d="M232 162h142" stroke="#68e0ae"/><path d="M232 182h86" stroke="#c3a6ff"/><path d="M216 202h104" stroke="#8fa0ff"/></g>
+        <rect class="blink" x="328" y="195" width="8" height="15" fill="#fff"/>
+        <g class="float">
+          <line x1="112" y1="116" x2="112" y2="96" stroke="#c9d1ff" stroke-width="4"/><circle class="blink" cx="112" cy="91" r="7" fill="#3ddc97"/>
+          <rect x="64" y="116" width="96" height="76" rx="26" fill="#e9edff"/>
+          <rect x="76" y="132" width="72" height="42" rx="18" fill="#182152"/>
+          <circle cx="97" cy="153" r="7" fill="#6ee7ff"/><circle cx="127" cy="153" r="7" fill="#6ee7ff"/>
+          <rect x="76" y="198" width="72" height="56" rx="18" fill="#c9d1ff"/><circle cx="112" cy="226" r="10" fill="#7c4fe0"/>
+          <path d="M148 212q30 4 44-14" stroke="#c9d1ff" stroke-width="12" stroke-linecap="round" fill="none"/>
+        </g>
+        <rect x="352" y="222" width="76" height="30" rx="15" fill="#0f9d6b"/><text x="390" y="242" fill="#fff" font-size="14" font-weight="700" text-anchor="middle" font-family="system-ui">&#10003; tests</text>
+      </svg>
     </div>
 
-    <div id="patchbox" hidden>
-      <h2>The code change <span class="dim">(red = removed, green = added)</span></h2>
-      <div class="card"><pre id="patch"></pre></div>
+    <h2>New here? Three steps</h2>
+    <div class="grid">
+      <div class="card"><span class="num">1</span><h3>Pick a bug</h3><p class="dim">The bug library has small example programs. Each one has a test that fails.</p></div>
+      <div class="card"><span class="num">2</span><h3>Watch the agent</h3><p class="dim">See each step: what it read, what it changed and what the safety rules blocked.</p></div>
+      <div class="card"><span class="num">3</span><h3>Read the receipt</h3><p class="dim">The Morning Receipt says what happened and what you should do next.</p></div>
+    </div>
+    <h2>In short</h2>
+    <div class="card"><p><b>The AI model suggests. Program code checks. A human decides.</b> The model chooses what to read and change. NightShift gives it seven limited tools, runs the tests, checks the result, records the steps and can be stopped.</p></div>
+  </section>
+
+  <!-- CONSOLE -->
+  <section data-view="console" hidden>
+    <h1>Agent console</h1>
+
+    <div id="practicebox" class="card" hidden>
+      <h3>Practice runs <span class="badge">scripted, not real AI</span></h3>
+      <p class="dim">No API key needed. The model's choices are written in advance. Tests, safety rules, STOP and the log are real.</p>
+      <div class="row">
+        <button data-practice="fix">&#128295; Fix a bug</button>
+        <button data-practice="attack">&#128737;&#65039; Trap attack</button>
+        <button data-practice="honest">&#129309; Honest stop</button>
+      </div>
     </div>
 
-    <h2>Every step <span class="dim">(newest first, click for details)</span></h2>
-    <div id="events"></div>
-  </div>
+    <div class="row" style="margin:16px 0 10px">
+      <span class="badge" id="kind">No run yet</span>
+      <select id="picker" aria-label="Choose a run on this computer" hidden></select>
+      <select id="recpicker" aria-label="Choose a recorded real run"></select>
+    </div>
+    <div class="row" id="replaybar" hidden>
+      <button id="pause">&#10074;&#10074; Pause</button>
+      <button id="restart">&#8635; Restart</button>
+      <button id="skip">&#9197; Show result</button>
+      <span class="dim" id="source"></span>
+    </div>
 
-  <h2 id="how">How it works</h2>
-  <div class="grid five">
-    <div class="card"><span class="num">1</span><p><b>Trigger.</b> <code>watch</code> notices a new commit.</p></div>
-    <div class="card"><span class="num">2</span><p><b>Reproduce.</b> Tests run twice. If the result changes, it is flaky and no code is touched.</p></div>
-    <div class="card"><span class="num">3</span><p><b>Plan and act.</b> The AI reads files and makes a small edit. It has only seven tools.</p></div>
-    <div class="card"><span class="num">4</span><p><b>Check.</b> Code, not the AI, decides: the tests must run and pass, within patch limits.</p></div>
-    <div class="card"><span class="num">5</span><p><b>Report.</b> A local pull request, or an explanation of why it stopped.</p></div>
-  </div>
+    <div class="card" style="margin-top:12px">
+      <div class="agent" id="agent" data-state="idle">
+        <svg class="robot" viewBox="0 0 140 140" aria-hidden="true">
+          <circle class="halo" cx="70" cy="70" r="64"/>
+          <g class="head">
+            <line x1="70" y1="42" x2="70" y2="26" stroke="#9aa5d6" stroke-width="4"/><circle class="lamp" cx="70" cy="23" r="6"/>
+            <rect x="30" y="42" width="80" height="62" rx="22" fill="#e9edff" stroke="#b9c3f2" stroke-width="2"/>
+            <rect x="40" y="54" width="60" height="34" rx="15" fill="#182152"/>
+            <circle class="eye" cx="57" cy="71" r="6.5"/><circle class="eye" cx="83" cy="71" r="6.5"/>
+            <rect x="21" y="62" width="9" height="22" rx="4.5" fill="#b9c3f2"/><rect x="110" y="62" width="9" height="22" rx="4.5" fill="#b9c3f2"/>
+          </g>
+        </svg>
+        <div style="width:100%">
+          <div class="state" id="statename" role="status">Waiting for a run</div>
+          <div class="bubble" id="bubble">Choose a recorded run above, or pick a bug in the library.</div>
+        </div>
+      </div>
+      <div class="pipe" id="pipe">
+        <div class="stage"><b>1. Reproduce</b><small>Is it really broken?</small></div>
+        <div class="stage"><b>2. Plan</b><small>Read the code</small></div>
+        <div class="stage"><b>3. Act</b><small>Edit safely</small></div>
+        <div class="stage"><b>4. Check</b><small>Run tests again</small></div>
+        <div class="stage"><b>5. Report</b><small>Tell the human</small></div>
+      </div>
+    </div>
 
-  <h2 id="safety">Why you can walk away</h2>
-  <div class="grid">
-    <div class="card"><p><b>&#128737; Guardrails in code</b></p><p class="dim">No shell, push, merge or delete tool. Tests and secret files are protected. Common cheating edits are blocked.</p></div>
-    <div class="card"><p><b>&#128250; Live monitor</b></p><p class="dim">This page shows the current step, tool calls, decisions and tokens used.</p></div>
-    <div class="card"><p><b>&#128721; Kill switch</b></p><p class="dim">One button cancels the model request, kills running tests and stops the watcher.</p></div>
-    <div class="card"><p><b>&#128220; Audit trail</b></p><p class="dim">Each step is saved in a linked log that can be replayed and checked for changes.</p></div>
-  </div>
+    <div id="runarea" hidden>
+      <h2>Activity feed</h2>
+      <div class="term"><header><i></i><i></i><i></i><span>from the run's audit log</span></header><div id="feed"></div></div>
 
-  <h2 id="real">Use it with real AI</h2>
-  <div class="card">
-    <p>Add your model settings to <code>.env</code>, start Docker, then run these in a terminal inside the project folder:</p>
-    <p><code>python scripts/make_demo_repo.py runs/my-demo</code></p>
-    <p><code>python nightshift.py watch runs/my-demo --once</code></p>
-    <p class="dim">The run appears here by itself. Use a new folder name each time. Real runs send the project's code and test output to your model provider.</p>
-  </div>
+      <div id="receiptbox">
+        <h2>&#129534; Morning Receipt</h2>
+        <div class="card" id="receipt">
+          <div id="headline"></div>
+          <ul id="points"></ul>
+          <p id="reason"></p>
+          <div class="next"><b>What you should do:</b> <span id="next"></span></div>
+          <p class="dim">Written by program code from the audit log, not by the AI.</p>
+        </div>
+      </div>
 
-  <h2>Words explained</h2>
-  <div class="card"><dl>
-    <dt>Agent</dt><dd>A program where an AI model chooses steps and uses tools to finish a job.</dd>
-    <dt>Guardrail</dt><dd>A rule enforced by code. The AI cannot talk its way past it.</dd>
-    <dt>Sandbox</dt><dd>A closed box for running code. Real runs use Docker with no network. Practice runs use no sandbox, only the sample code.</dd>
-    <dt>Pull request</dt><dd>A proposed code change that waits for a human to review it. NightShift saves it locally.</dd>
-    <dt>Audit log</dt><dd>A record of each step. The check finds changed, removed or reordered lines. It cannot detect someone rewriting both the whole log and the saved result.</dd>
-  </dl></div>
-</main>
+      <div class="stats">
+        <div class="card"><div class="label">Status</div><div class="value" id="status">-</div></div>
+        <div class="card"><div class="label">Model steps</div><div class="value" id="steps">0</div></div>
+        <div class="card"><div class="label">Tokens used</div><div class="value" id="tokens">0</div></div>
+        <div class="card"><div class="label">Blocked actions</div><div class="value" id="blocked">0</div></div>
+        <div class="card"><div class="label">Audit log</div><div class="value" id="chain">-</div></div>
+      </div>
+
+      <div id="patchbox" hidden>
+        <h2>The code change <span class="dim">(red = removed, green = added)</span></h2>
+        <div class="card"><pre id="patch"></pre></div>
+      </div>
+
+      <h2>Every step <span class="dim">(newest first, click for details)</span></h2>
+      <div id="events"></div>
+    </div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section data-view="library" hidden>
+    <h1>Bug library</h1>
+    <p class="lead">Demo data: small example programs, each broken in a different way. They are examples, not proof that every bug of a type can be fixed.</p>
+    <p class="card" id="livenote"></p>
+    <div class="grid" id="bugs"></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section data-view="results" hidden>
+    <h1>Test results</h1>
+    <p class="lead">Real AI model, Docker sandbox. "Hidden tests" are extra tests the agent never saw.</p>
+    <div class="stats big">
+      <div class="card"><div class="label">Runs ended as expected</div><div class="value" id="sum-correct">-</div></div>
+      <div class="card"><div class="label">Fixes passing hidden tests</div><div class="value" id="sum-hidden">-</div></div>
+      <div class="card"><div class="label">Situations tested</div><div class="value" id="sum-cases">-</div></div>
+    </div>
+    <div class="card tablebox" style="margin-top:14px"><table><thead><tr><th>Situation</th><th>Ended as expected</th><th></th><th>Hidden tests passed</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="card" style="margin-top:14px"><b>Read this too:</b> these are small projects with one bug each, so the numbers do not predict results on large code. The two "flaky test" misses came from a badly designed case: the agent stopped without a fix, but not with the expected label. We still count them as misses.</p>
+  </section>
+
+  <!-- HOW -->
+  <section data-view="how" hidden>
+    <h1>How it works</h1>
+    <div class="grid">
+      <div class="card"><span class="num">1</span><h3>Trigger</h3><p class="dim">The <code>watch</code> command notices a new commit.</p></div>
+      <div class="card"><span class="num">2</span><h3>Reproduce</h3><p class="dim">Tests run twice. If the result changes, it is flaky and no code is touched.</p></div>
+      <div class="card"><span class="num">3</span><h3>Plan and act</h3><p class="dim">The AI model reads files and makes a small edit. It has seven tools.</p></div>
+      <div class="card"><span class="num">4</span><h3>Check</h3><p class="dim">Program code, not the AI, decides: tests must run and pass, within patch limits.</p></div>
+      <div class="card"><span class="num">5</span><h3>Report</h3><p class="dim">A local pull request, or an explanation of why it stopped.</p></div>
+    </div>
+    <h2>Words explained</h2>
+    <div class="card"><dl>
+      <dt>Agent</dt><dd>A program where an AI model chooses steps and uses tools to finish a job.</dd>
+      <dt>Test</dt><dd>Small code that checks other code gives the right answer.</dd>
+      <dt>Guardrail</dt><dd>A rule enforced by code. The AI cannot talk its way past it.</dd>
+      <dt>Sandbox</dt><dd>A closed box for running code. Real runs use Docker with no network. Practice runs use no sandbox, only the sample code.</dd>
+      <dt>Pull request</dt><dd>A proposed code change that waits for a human to review it. NightShift saves it locally.</dd>
+      <dt>Audit log</dt><dd>A record of each step. The check finds changed, removed or reordered lines. It cannot detect someone rewriting both the whole log and the saved result.</dd>
+    </dl></div>
+  </section>
+
+  <!-- SAFETY -->
+  <section data-view="safety" hidden>
+    <h1>Why you can walk away</h1>
+    <p class="lead">The design assumes the AI model can be fooled, so the important rules are in program code.</p>
+    <div class="grid">
+      <div class="card"><div class="tile">&#128737;&#65039;</div><h3>Guardrails in code</h3><p class="dim">No shell, push, merge or delete tool. Tests and secret files are protected. Common cheating edits are blocked.</p></div>
+      <div class="card"><div class="tile">&#128250;</div><h3>Live monitor</h3><p class="dim">The agent console shows the current step, tool calls, stated reasons and tokens used.</p></div>
+      <div class="card"><div class="tile">&#128721;</div><h3>Kill switch</h3><p class="dim">One button cancels the model request, kills running tests and stops the watcher.</p></div>
+      <div class="card"><div class="tile">&#128220;</div><h3>Audit trail</h3><p class="dim">Each step is saved in a linked log that can be replayed and checked for changes.</p></div>
+    </div>
+    <div class="row" style="margin-top:16px"><button data-replay="kill">&#9654; See a recorded kill switch run</button><button data-replay="contradicting_tests">&#9654; See an honest stop</button></div>
+    <p class="card" style="margin-top:14px"><b>Limits:</b> passing tests do not prove a fix is right, pattern blocks can be bypassed, and prompt injection is not solved. Read the patch before merging. Full list: SAFETY.md.</p>
+  </section>
+
+  <!-- SETUP -->
+  <section data-view="setup" hidden>
+    <h1>Run it on your computer</h1>
+    <div class="card" id="checks" hidden>
+      <h3>This computer</h3>
+      <p><span class="dot" id="keydot"></span><span id="keytext">Checking model settings...</span></p>
+      <p><span class="dot" id="dockerdot"></span><span id="dockertext">Checking Docker...</span></p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <p><b>1.</b> You need Python 3.11 or newer and Git. Get the code:</p>
+      <p><code>git clone https://github.com/RAHUL0408-B/nightshift.git</code></p>
+      <p><b>2.</b> Open the app (no API key needed to look around):</p>
+      <p><code>python nightshift.py dashboard</code></p>
+      <p><b>3.</b> For real AI: copy <code>.env.example</code> to <code>.env</code>, add your model key, start Docker, then run:</p>
+      <p><code>docker pull python:3.13-slim</code></p>
+      <p><b>4.</b> Press <b>Run with real AI</b> in the bug library. Real runs send the example code and test output to your model provider and use your API allowance.</p>
+    </div>
+  </section>
+
+</div></main>
+<div id="message" role="alert" hidden></div>
+
 <script>
 const TOKEN = "__TOKEN__";
+const EMBEDDED = __DEMO_DATA__;          // filled in only for the online demo page
+const LOCAL = EMBEDDED === null;         // true when the app runs on your own computer
 const $ = id => document.getElementById(id);
-let shownRun = null, shown = 0, picked = null, waitingFrom, optionsKey = "";
+let DEMO = EMBEDDED, setup = { key_ready: false, docker_ready: false, busy: false };
+let mode = "idle";                       // "idle", "live" (a run on this computer) or "replay"
+let shownRun = null, shown = 0, picked = null, waitingFrom, optionsKey = "", latest = null;
+let replay = null, activeSeen = null;
 
-// Everything from the trace is untrusted, so only textContent is used, never innerHTML.
+// Text from a run is untrusted, so it is only ever placed with textContent, never innerHTML.
+function make(tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+}
+
+function say(text, seconds = 6) {
+  $("message").textContent = text;
+  $("message").hidden = !text;
+  clearTimeout(say.timer);
+  if (text) say.timer = setTimeout(() => { $("message").hidden = true; }, seconds * 1000);
+}
+
+/* ---------- navigation ---------- */
+const VIEWS = [...document.querySelectorAll("[data-view]")].map(s => s.dataset.view);
+function route() {
+  const view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  document.querySelectorAll("[data-view]").forEach(s => { s.hidden = s.dataset.view !== view; });
+  document.querySelectorAll(".side a").forEach(a => {
+    if (a.getAttribute("href") === "#" + view) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  window.scrollTo(0, 0);
+}
+const go = view => { location.hash = view; route(); };
+window.addEventListener("hashchange", route);
+
+/* ---------- describing events ---------- */
 function describe(e) {
   const d = e.data;
   switch (e.event) {
@@ -199,7 +421,7 @@ function describe(e) {
     case "tool_error": case "tool_rejected": return "⚠ Tool problem: " + d.why;
     case "model_retry": return "\u{1F501} Model service failed, trying again";
     case "model_fallback": return "\u{1F500} " + d.failed + " unavailable, switching to " + d.now_using;
-    case "warning_raised": return "\u26A0 Warning from " + d.source + ": " + d.text;
+    case "warning_raised": return "⚠ Warning from " + d.source + ": " + d.text;
     case "context_attached": return "\u{1F4CE} Outside report attached (treated as untrusted)";
     case "pull_request_prepared": return "\u{1F4E6} Pull request prepared on " + d.branch;
     case "run_finished": return "\u{1F3C1} Finished: " + d.status;
@@ -207,127 +429,361 @@ function describe(e) {
   }
 }
 
+const isBad = e => ["policy_blocked", "tool_error", "tool_rejected", "model_retry", "model_fallback", "warning_raised"].includes(e.event)
+  || (e.event === "tests_finished" && !e.data.passed);
+const isGood = e => e.event === "pull_request_prepared" || (e.event === "tests_finished" && e.data.passed);
+
 function addEvent(e) {
-  const box = document.createElement("details");
-  const bad = ["policy_blocked", "tool_error", "tool_rejected", "model_retry", "model_fallback", "warning_raised"].includes(e.event)
-    || (e.event === "tests_finished" && !e.data.passed);
-  const good = e.event === "pull_request_prepared" || (e.event === "tests_finished" && e.data.passed);
-  box.className = "event" + (bad ? " bad" : good ? " good" : "");
-  const head = document.createElement("summary");
-  head.textContent = e.time.slice(11, 19) + " UTC  " + describe(e);
-  const body = document.createElement("pre");
-  body.textContent = e.data.output || JSON.stringify(e.data, null, 2);
-  box.append(head, body);
+  const line = make("div", undefined, isBad(e) ? "bad" : isGood(e) ? "good" : "");
+  line.append(make("time", e.time.slice(11, 19)), describe(e).slice(0, 220));
+  $("feed").append(line);
+  $("feed").scrollTop = $("feed").scrollHeight;
+
+  const box = make("details", undefined, "event" + (isBad(e) ? " bad" : isGood(e) ? " good" : ""));
+  box.append(make("summary", e.time.slice(11, 19) + " UTC  " + describe(e)),
+             make("pre", e.data.output || JSON.stringify(e.data, null, 2)));
   $("events").prepend(box);
 }
 
-function stages(events, finished) {
-  let reached = 0;
-  for (const e of events) {
-    if (e.event === "model_request") reached = Math.max(reached, 1);
-    if (e.event === "tool_call" && e.data.tool === "replace_in_file") reached = Math.max(reached, 2);
-    if (e.event === "tests_started" && e.data.purpose === "verify") reached = Math.max(reached, 3);
+function clearRun() {
+  shown = 0;
+  $("feed").replaceChildren();
+  $("events").replaceChildren();
+}
+
+/* The robot shows the newest thing in the log. */
+const TOOL_WORDS = { list_files: "Looking at the files", read_file: "Reading the code", search: "Searching the code",
+  replace_in_file: "Changing the code", run_tests: "Asking to run the tests", report_concern: "Raising a concern", give_up: "Deciding to stop" };
+const END_WORDS = { fixed: ["good", "Fixed. Ready for your review"], nothing_to_fix: ["good", "Nothing to fix"],
+  gave_up: ["warn", "Stopped honestly, without a fix"], flaky: ["warn", "Flaky test, no code changed"],
+  killed: ["bad", "Stopped by a human"], error: ["bad", "Stopped because of an error"] };
+
+function robot(events, end) {
+  let state = "idle", name = "Waiting for a run", text = "Choose a recorded run above, or pick a bug in the library.";
+  const last = events[events.length - 1];
+  if (end) {
+    [state, name] = END_WORDS[end.data.status] || END_WORDS.error;
+    text = end.data.reason.slice(0, 300);
+  } else if (last) {
+    text = describe(last).slice(0, 300);
+    if (last.event === "tests_started") [state, name] = ["test", "Running the tests"];
+    else if (last.event === "tool_call") [state, name] = ["act", TOOL_WORDS[last.data.tool] || "Using a tool"];
+    else if (last.event === "policy_blocked") [state, name] = ["block", "A safety rule blocked that"];
+    else [state, name] = ["think", "Working"];
   }
-  const verified = events.some(e => e.event === "tests_started" && e.data.purpose === "verify");
-  const edited = events.some(e => e.event === "tool_call" && e.data.tool === "replace_in_file");
-  const planned = events.some(e => e.event === "model_reply");
-  const did = [events.some(e => e.event === "tests_finished"), planned, edited, verified, finished];
+  $("agent").dataset.state = state;
+  const busy = !!last && !end;
+  $("agent").classList.toggle("busy", busy);
+  $("statename").textContent = name;
+  $("statename").classList.toggle("dots", busy);
+  $("bubble").textContent = text;
+}
+
+function stages(events, finished) {
+  const has = test => events.some(test);
+  const verified = has(e => e.event === "tests_started" && e.data.purpose === "verify");
+  const edited = has(e => e.event === "tool_call" && e.data.tool === "replace_in_file");
+  const asked = has(e => e.event === "model_request");
+  const reached = verified ? 3 : edited ? 2 : asked ? 1 : 0;
+  const did = [has(e => e.event === "tests_finished"), has(e => e.event === "model_reply"), edited, verified, finished];
   [...$("pipe").children].forEach((el, i) => {
-    el.className = "stage" + (finished ? (did[i] ? " done" : "") : i < reached ? " done" : i === reached ? " now" : "");
+    el.className = "stage" + (!events.length ? "" : finished ? (did[i] ? " done" : "") : i < reached ? " done" : i === reached ? " now" : "");
   });
 }
 
-function paintPatch(text) {
-  if ($("patch").dataset.text === text) return;
-  $("patch").dataset.text = text;
-  $("patch").replaceChildren(...text.split("\n").map(line => {
-    const span = document.createElement("span");
-    span.className = line.startsWith("+") && !line.startsWith("+++") ? "add"
-      : line.startsWith("-") && !line.startsWith("---") ? "del" : "ctx";
-    span.textContent = line || " ";
-    return span;
-  }));
+function paintDiff(target, text) {
+  if (target.dataset.text === text) return;
+  target.dataset.text = text;
+  target.replaceChildren(...text.split("\n").map(line => make("span", line || " ",
+    line.startsWith("+") && !line.startsWith("+++") ? "add" : line.startsWith("-") && !line.startsWith("---") ? "del" : "")));
 }
 
-function render(s) {
-  if (waitingFrom !== undefined && s.runs.length && s.runs[0].name !== waitingFrom) {
-    waitingFrom = undefined; picked = null; $("message").textContent = "";
+/* One drawing routine for live runs and for replays. */
+function paint(events, receipt, chainOk, patch, chainNote) {
+  $("runarea").hidden = !events.length;
+  events.slice(shown).forEach(addEvent);
+  shown = events.length;
+  const find = name => events.filter(e => e.event === name);
+  const end = find("run_finished")[0], replies = find("model_reply");
+  stages(events, !!end);
+  robot(events, end);
+  $("receiptbox").hidden = !receipt;
+  if (receipt) {
+    $("receipt").className = "card " + receipt.tone;
+    $("headline").textContent = receipt.headline;
+    $("points").replaceChildren(...receipt.points.map(text => make("li", text)));
+    $("reason").textContent = receipt.reason.slice(0, 600);
+    $("next").textContent = receipt.next_step;
   }
-  $("empty").hidden = !!s.run;
-  $("runarea").hidden = !s.run;
-  const active = !!s.run && !s.finished && !s.stop_requested;
-  $("stop").disabled = !active;
-  if (!s.run) return;
-
-  const key = JSON.stringify(s.runs);
-  if (key !== optionsKey) {
-    optionsKey = key;
-    $("picker").replaceChildren(...s.runs.map(r => new Option(
-      r.name + "  |  " + (r.practice ? "practice" : "real AI") + "  |  " + r.status, r.name)));
-  }
-  $("picker").value = s.run;
-  if (s.run !== shownRun) { shownRun = s.run; shown = 0; $("events").replaceChildren(); }
-  s.events.slice(shown).forEach(addEvent);
-  shown = s.events.length;
-
-  const find = name => s.events.filter(e => e.event === name);
-  const info = s.runs.find(r => r.name === s.run);
-  const end = find("run_finished")[0], last = s.events[s.events.length - 1], replies = find("model_reply");
-  if (info) {
-    $("kind").textContent = info.practice ? "PRACTICE: scripted, not real AI" : "REAL AI: " + info.model;
-    $("kind").className = "badge" + (info.practice ? "" : " real");
-  }
-  stages(s.events, !!end);
-  $("now").textContent = end || !last ? "" : "Right now: " + describe(last);
-  $("receipt").className = "card " + s.receipt.tone;
-  $("headline").textContent = s.receipt.headline;
-  $("points").replaceChildren(...s.receipt.points.map(text => {
-    const li = document.createElement("li"); li.textContent = text; return li;
-  }));
-  $("reason").textContent = s.receipt.reason.slice(0, 600);
-  $("next").textContent = s.receipt.next_step;
-  $("status").textContent = end ? end.data.status.replaceAll("_", " ").toUpperCase() : s.stop_requested ? "STOPPING" : "RUNNING";
+  $("status").textContent = end ? end.data.status.replaceAll("_", " ").toUpperCase() : "RUNNING";
   $("steps").textContent = find("model_request").length;
   $("tokens").textContent = replies.length ? replies[replies.length - 1].data.total_tokens : 0;
   $("blocked").textContent = find("policy_blocked").length;
-  $("chain").textContent = s.chain_ok ? "✓ passed" : "BROKEN";
-  $("chain").title = s.chain_message;
-  $("patchbox").hidden = !s.patch;
-  paintPatch(s.patch);
+  $("chain").textContent = chainOk ? "✓ passed" : "BROKEN";
+  $("chain").title = chainNote;
+  $("patchbox").hidden = !patch;
+  paintDiff($("patch"), patch);
 }
 
+/* ---------- replay of recorded real runs ---------- */
+function startReplay(id) {
+  if (!DEMO || !DEMO.recordings[id]) return;
+  clearTimeout(replay && replay.timer);
+  mode = "replay";
+  shownRun = null;
+  replay = { id, record: DEMO.recordings[id], count: 0, paused: false, timer: 0 };
+  clearRun();
+  $("replaybar").hidden = false;
+  $("pause").textContent = "❚❚ Pause";
+  $("recpicker").value = id;
+  const model = (replay.record.events.find(e => e.event === "run_started") || { data: {} }).data.model;
+  $("kind").textContent = "RECORDING of a real AI run (" + model + ")";
+  $("kind").className = "badge rec";
+  $("source").textContent = "Replay speed is not the real speed. Log: " + replay.record.source;
+  go("console");
+  step();
+}
+
+function drawReplay() {
+  const r = replay.record, done = replay.count >= r.events.length;
+  paint(r.events.slice(0, replay.count), done ? r.receipt : null, r.chain_ok, done ? r.patch : "",
+        "Checked when the demo data was built");
+}
+
+function step() {
+  if (!replay || replay.paused) return;
+  replay.count = Math.min(replay.count + 1, replay.record.events.length);
+  drawReplay();
+  if (replay.count < replay.record.events.length) {
+    const next = replay.record.events[replay.count].event;
+    replay.timer = setTimeout(step, ["tests_finished", "model_reply"].includes(next) ? 1300 : 600);
+  }
+}
+
+$("pause").addEventListener("click", () => {
+  if (!replay) return;
+  replay.paused = !replay.paused;
+  $("pause").textContent = replay.paused ? "▶ Continue" : "❚❚ Pause";
+  clearTimeout(replay.timer);
+  step();
+});
+$("restart").addEventListener("click", () => replay && startReplay(replay.id));
+$("skip").addEventListener("click", () => {
+  if (!replay) return;
+  clearTimeout(replay.timer);
+  replay.count = replay.record.events.length;
+  drawReplay();
+});
+$("recpicker").addEventListener("change", () => startReplay($("recpicker").value));
+document.querySelectorAll("[data-replay]").forEach(b => b.addEventListener("click", () => startReplay(b.dataset.replay)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+/* ---------- live runs on this computer ---------- */
 const send = path => fetch(path, { method: "POST", headers: { "X-Stop-Token": TOKEN } });
+
+async function startLive(path, label) {
+  try {
+    const response = await send(path);
+    if (response.ok) {
+      waitingFrom = latest;
+      picked = null;
+      say("Starting " + label + "...");
+      go("console");
+    } else {
+      say(response.status === 409 ? "A run is already going. Wait for it, or press STOP."
+        : "Could not start. Reload the page and try again.");
+    }
+  } catch { say("The app is not answering. Start it again with start.bat."); }
+}
+
+function renderLive(s) {
+  const newRun = waitingFrom !== undefined && s.runs.length && s.runs[0].name !== waitingFrom;
+  if (newRun) { waitingFrom = undefined; picked = null; mode = "live"; clearTimeout(replay && replay.timer); replay = null; shownRun = null; $("message").hidden = true; }
+  const active = !!s.run && !s.finished && !s.stop_requested;
+  // A run that just began (for example from the terminal) takes over the console once.
+  if (active && !picked && activeSeen !== s.run) {
+    activeSeen = s.run;
+    mode = "live"; clearTimeout(replay && replay.timer); replay = null; shownRun = null;
+    go("console");
+  }
+  const info = s.run && s.runs.find(r => r.name === s.run);
+  $("picker").hidden = !s.runs.length;
+  const key = JSON.stringify(s.runs);
+  if (key !== optionsKey) {
+    optionsKey = key;
+    $("picker").replaceChildren(new Option("Runs on this computer...", ""), ...s.runs.map(r => new Option(
+      r.name + "  |  " + (r.practice ? "practice" : "real AI") + "  |  " + r.status, r.name)));
+  }
+  $("stop").disabled = !active;
+  if (mode !== "live" || !s.run) { $("picker").value = ""; return; }
+  $("picker").value = s.run;
+  $("replaybar").hidden = true;
+  $("recpicker").value = "";
+  if (s.run !== shownRun) { shownRun = s.run; clearRun(); }
+  if (info) {
+    $("kind").textContent = info.practice ? "PRACTICE: scripted, not real AI" : "LIVE REAL AI RUN: " + info.model;
+    if (!info.practice && s.finished) $("kind").textContent = "REAL AI RUN on this computer: " + info.model;
+    $("kind").className = "badge" + (info.practice ? "" : " real");
+  }
+  paint(s.events, s.receipt, s.chain_ok, s.patch, s.chain_message);
+  if (!s.finished) $("receiptbox").hidden = false;
+  if (s.stop_requested && !s.finished) $("status").textContent = "STOPPING";
+}
 
 $("stop").addEventListener("click", async () => {
   $("stop").disabled = true;
   await send("/stop");
+  mode = "live";
+  picked = null;
+  say("STOP sent.");
 });
-$("picker").addEventListener("change", () => { picked = $("picker").value; });
-
-let latest = null;
-document.querySelectorAll(".try").forEach(button => button.addEventListener("click", async () => {
-  const response = await send("/practice/" + button.dataset.scenario);
-  if (response.ok) {
-    waitingFrom = latest;
-    $("message").textContent = "Starting the practice run...";
-    $("pipe").scrollIntoView({ block: "center" });
-  } else {
-    $("message").textContent = response.status === 409 ? "A practice run is already going. Wait or press STOP."
-      : "Could not start. Reload the page and try again.";
-  }
-}));
+$("picker").addEventListener("change", () => {
+  if (!$("picker").value) return;
+  picked = $("picker").value;
+  mode = "live";
+  clearTimeout(replay && replay.timer);
+  replay = null;
+  shownRun = null;
+});
+document.querySelectorAll("[data-practice]").forEach(b => b.addEventListener("click",
+  () => startLive("/practice/" + b.dataset.practice, "the practice run")));
 
 async function poll() {
   try {
     const s = await (await fetch("/state" + (picked ? "?run=" + encodeURIComponent(picked) : ""))).json();
     latest = s.runs.length ? s.runs[0].name : null;
-    render(s);
-  } catch {
-    $("message").textContent = "Monitor disconnected. Start it again with start.bat, then reload.";
-  }
-  setTimeout(poll, 600);
+    renderLive(s);
+  } catch { say("Monitor disconnected. Start it again with start.bat, then reload.", 3); }
+  setTimeout(poll, 700);
 }
-poll();
+
+async function pollStatus() {
+  try {
+    const now = await (await fetch("/status")).json();
+    const changed = now.key_ready !== setup.key_ready || now.docker_ready !== setup.docker_ready || now.busy !== setup.busy;
+    if (now.problem && now.problem !== setup.problem) { say("The run could not start: " + now.problem, 15); waitingFrom = undefined; }
+    setup = now;
+    if (changed && DEMO) drawLibrary();
+    $("keydot").className = "dot" + (now.key_ready ? " on" : "");
+    $("keytext").textContent = now.key_ready ? "Model settings found (the key is never shown here)." : "Model settings missing. Fill in .env.";
+    $("dockerdot").className = "dot" + (now.docker_ready ? " on" : "");
+    $("dockertext").textContent = now.docker_ready ? "Docker and the test image are ready." : "Docker is not ready. Start Docker Desktop and pull python:3.13-slim.";
+  } catch { /* the other poll reports a lost connection */ }
+  setTimeout(pollStatus, 4000);
+}
+
+/* ---------- library and results ---------- */
+function drawLibrary() {
+  const ready = LOCAL && setup.key_ready && setup.docker_ready;
+  $("livenote").textContent = !LOCAL ? "This is the online demo. It replays logs of real AI runs. To run the agent yourself, install it on your computer (see Setup)."
+    : ready ? "Ready for real AI. A run takes about 10 to 40 seconds on these examples, if the model service is not busy. It uses your API allowance (about 5,000 to 12,500 tokens)."
+    : "\"Run with real AI\" needs model settings in .env and a running Docker (see Setup). Recordings work now.";
+  $("bugs").replaceChildren(...DEMO.library.map(bug => {
+    const card = make("div", undefined, "card bug");
+    const change = make("pre");
+    paintDiff(change, bug.change);
+    const details = make("details");
+    const test = make("pre", bug.test);
+    details.append(make("summary", bug.change ? "See the broken line and the test" : "See the tests"), ...(bug.change ? [change] : []), test);
+    const actions = make("div", undefined, "row");
+    const watch = make("button", "▶ Watch recording");
+    watch.addEventListener("click", () => startReplay(bug.id));
+    actions.append(watch);
+    if (LOCAL) {
+      const live = make("button", "⚡ Run with real AI", "main");
+      live.disabled = !ready || setup.busy;
+      live.title = ready ? "Sends this example to your model provider" : "Needs .env and Docker";
+      live.addEventListener("click", () => startLive("/real/" + bug.id, "a real AI run: " + bug.title));
+      actions.append(live);
+    }
+    card.append(make("div", bug.icon, "tile"), make("h3", bug.title), make("p", bug.story, "dim"),
+                make("span", "Recorded tests: " + bug.correct + " of " + bug.runs + " ended as expected", "badge real"),
+                details, actions);
+    return card;
+  }));
+}
+
+function drawResults() {
+  const rows = DEMO.results, total = key => rows.reduce((sum, r) => sum + r[key], 0);
+  $("sum-correct").textContent = total("correct") + " / " + total("runs");
+  $("sum-hidden").textContent = total("hidden_passed") + " / " + total("hidden");
+  $("sum-cases").textContent = rows.length;
+  $("rows").replaceChildren(...rows.map(r => {
+    const tr = make("tr"), bar = make("div", undefined, "bar"), fill = make("i");
+    fill.style.width = (100 * r.correct / r.runs) + "%";
+    bar.append(fill);
+    const barCell = make("td");
+    barCell.append(bar);
+    tr.append(make("td", r.case.replaceAll("_", " ")), make("td", r.correct + " of " + r.runs), barCell,
+              make("td", r.hidden ? r.hidden_passed + " of " + r.hidden : "not used"));
+    return tr;
+  }));
+}
+
+/* ---------- moving background: points joined by lines, like a thinking network ---------- */
+function sky() {
+  const canvas = $("sky"), ctx = canvas.getContext("2d");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let points = [], width = 0, height = 0, frame = 0;
+  function size() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth; height = window.innerHeight;
+    canvas.width = width * ratio; canvas.height = height * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const wanted = Math.min(70, Math.round(width * height / 19000));
+    points = Array.from({ length: wanted }, () => ({ x: Math.random() * width, y: Math.random() * height,
+      dx: (Math.random() - .5) * .35, dy: (Math.random() - .5) * .35, r: 1.2 + Math.random() * 1.8 }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    frame += 1;
+    points.forEach((p, i) => {
+      if (!still) { p.x += p.dx; p.y += p.dy; }
+      if (p.x < 0 || p.x > width) p.dx *= -1;
+      if (p.y < 0 || p.y > height) p.dy *= -1;
+      ctx.fillStyle = "rgba(79,91,213,.38)";
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill();
+      for (let j = i + 1; j < points.length; j++) {
+        const q = points[j], far = Math.hypot(p.x - q.x, p.y - q.y);
+        if (far > 150) continue;
+        ctx.strokeStyle = "rgba(104,92,219," + (.2 * (1 - far / 150)) + ")";
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+        if (!still && (i * 7 + j) % 23 === 0) {       // a small signal travelling along some lines
+          const t = ((frame + i * 37) % 160) / 160;
+          ctx.fillStyle = "rgba(124,79,224,.75)";
+          ctx.beginPath(); ctx.arc(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, 2, 0, 6.3); ctx.fill();
+        }
+      }
+    });
+    if (!still) requestAnimationFrame(draw);
+  }
+  window.addEventListener("resize", () => { size(); if (still) draw(); });
+  size(); draw();
+}
+
+/* ---------- start ---------- */
+async function start() {
+  sky();
+  route();
+  $("mode").textContent = LOCAL ? "Local app on your computer" : "Online demo: replays of real runs";
+  $("homenote").textContent = LOCAL ? "The button replays a log of a real AI run. No API key needed."
+    : "Online demo: nothing runs here. You are watching logs of real AI runs. No sign-up, no API key.";
+  $("practicebox").hidden = !LOCAL;
+  $("checks").hidden = !LOCAL;
+  $("stop").hidden = !LOCAL;
+  if (!DEMO) {
+    try { DEMO = await (await fetch("/demo-data")).json(); }
+    catch { say("Could not load the demo data."); }
+  }
+  if (DEMO) {
+    $("recpicker").replaceChildren(new Option("Recorded real runs...", ""),
+      ...Object.entries(DEMO.recordings).map(([id, r]) => new Option(r.title, id)));
+    drawLibrary();
+    drawResults();
+  }
+  if (LOCAL) { poll(); pollStatus(); }
+}
+start();
 </script>
 </body>
 </html>

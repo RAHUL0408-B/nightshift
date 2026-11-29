@@ -151,7 +151,12 @@ def cmd_verify(args):
 
 
 def cmd_dashboard(args):
-    server = make_server(RUNS, args.port)
+    try:
+        server = make_server(RUNS, args.port)
+    except OSError:
+        _print(f"Port {args.port} is already in use. NightShift may already be open: try "
+               f"http://127.0.0.1:{args.port}/ or close the other window and start again.")
+        return 2
     _print(f"Live monitor: http://127.0.0.1:{server.server_address[1]}/  (Ctrl+C to close)")
     try:
         server.serve_forever()
