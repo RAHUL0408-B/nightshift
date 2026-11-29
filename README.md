@@ -170,8 +170,10 @@ Real model, Docker sandbox. Every row links to its evidence.
 
 ## 🔌 Run it with real AI
 
-**You need:** Python 3.11+, Git, Docker (running) and a model API key. Tested on Windows 11
-with Python 3.14; Linux and macOS are untested.
+**You need:** Python 3.11+, Git, Docker (running) and **one API key**: a model key. We
+tested with a Google Gemini key from [Google AI Studio](https://aistudio.google.com/). No
+other key or paid add-on from this project is needed. Tested on Windows 11 with Python
+3.14; Linux and macOS are untested.
 
 **1. Set up**
 
