@@ -1,0 +1,11 @@
+diff --git a/calendar_tools.py b/calendar_tools.py
+index b9bc058..e556446 100644
+--- a/calendar_tools.py
++++ b/calendar_tools.py
+@@ -1,2 +1,5 @@
++from datetime import date
++
++
+ def days_between(start, end):
+-    return int(end[-2:]) - int(start[-2:])
++    return (date.fromisoformat(end) - date.fromisoformat(start)).days

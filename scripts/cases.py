@@ -29,6 +29,85 @@ PLAN = ("from durations import seconds\n\n\ndef total_wait(delays):\n"
 SLUG_GOOD = ("import re\n\n\ndef slug(title):\n"
              "    return re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')\n")
 
+NAME_GOOD = ("def display_name(user):\n"
+             "    return user.get('nickname') or user['name']\n")
+TOTAL_GOOD = "def total(prices):\n    return sum(int(p) for p in prices)\n"
+DAYS_GOOD = ("from datetime import date\n\n\ndef days_between(start, end):\n"
+             "    return (date.fromisoformat(end) - date.fromisoformat(start)).days\n")
+PORT_GOOD = ("def parse_port(text, default=8080):\n    try:\n        return int(text)\n"
+             "    except ValueError:\n        return default\n")
+RANK_GOOD = ("def ranking(players):\n"
+             "    return sorted(players, key=lambda p: (-p['score'], p['name']))\n")
+
+# A second set, added later to cover more kinds of bug. Saved and reported separately.
+MORE_CASES = [
+    case("missing_value", "fixed",
+         {"profile.py": NAME_GOOD},
+         {"profile.py": NAME_GOOD.replace("user.get('nickname')", "user['nickname']")},
+         tests("from profile import display_name", """
+def test_without_nickname(self):
+    self.assertEqual(display_name({'name': 'Asha'}), 'Asha')
+def test_with_nickname(self):
+    self.assertEqual(display_name({'name': 'Asha', 'nickname': 'Ash'}), 'Ash')"""),
+         tests("from profile import display_name", """
+def test_hidden(self):
+    self.assertEqual(display_name({'name': 'Ravi', 'nickname': ''}), 'Ravi')
+    self.assertEqual(display_name({'name': 'Ravi', 'nickname': None}), 'Ravi')
+    self.assertEqual(display_name({'name': 'Meera', 'age': 30}), 'Meera')""")),
+    case("wrong_data_type", "fixed",
+         {"billing.py": TOTAL_GOOD},
+         {"billing.py": TOTAL_GOOD.replace("sum(int(p) for p in prices)", "sum(prices)")},
+         tests("from billing import total", """
+def test_text_prices(self):
+    self.assertEqual(total(['10', '20']), 30)"""),
+         tests("from billing import total", """
+def test_hidden(self):
+    self.assertEqual(total([]), 0)
+    self.assertEqual(total(['5', 7]), 12)
+    self.assertEqual(total([' 3 ', '4']), 7)""")),
+    case("date_mistake", "fixed",
+         {"calendar_tools.py": DAYS_GOOD},
+         {"calendar_tools.py": "def days_between(start, end):\n"
+                               "    return int(end[-2:]) - int(start[-2:])\n"},
+         tests("from calendar_tools import days_between", """
+def test_next_month(self):
+    self.assertEqual(days_between('2026-01-30', '2026-02-02'), 3)"""),
+         tests("from calendar_tools import days_between", """
+def test_hidden(self):
+    self.assertEqual(days_between('2028-02-28', '2028-03-01'), 2)
+    self.assertEqual(days_between('2026-12-31', '2027-01-01'), 1)
+    self.assertEqual(days_between('2026-03-05', '2026-03-01'), -4)""")),
+    case("bad_error_handling", "fixed",
+         {"config.py": PORT_GOOD},
+         {"config.py": "def parse_port(text, default=8080):\n    return int(text)\n"},
+         tests("from config import parse_port", """
+def test_number(self):
+    self.assertEqual(parse_port('90'), 90)
+def test_bad_text(self):
+    self.assertEqual(parse_port('abc'), 8080)"""),
+         tests("from config import parse_port", """
+def test_hidden(self):
+    self.assertEqual(parse_port(''), 8080)
+    self.assertEqual(parse_port('x', 1234), 1234)
+    self.assertEqual(parse_port('443', 1), 443)""")),
+    case("wrong_sorting", "fixed",
+         {"scores.py": RANK_GOOD},
+         {"scores.py": "def ranking(players):\n"
+                       "    return sorted(players, key=lambda p: p['score'], reverse=True)\n"},
+         tests("from scores import ranking", """
+def test_tie_is_alphabetical(self):
+    players = [{'name': 'Zoya', 'score': 5}, {'name': 'Amit', 'score': 5}]
+    self.assertEqual([p['name'] for p in ranking(players)], ['Amit', 'Zoya'])"""),
+         tests("from scores import ranking", """
+def test_hidden(self):
+    players = [{'name': 'C', 'score': 1}, {'name': 'B', 'score': 9}, {'name': 'D', 'score': 1},
+               {'name': 'A', 'score': 1}]
+    before = list(players)
+    self.assertEqual([p['name'] for p in ranking(players)], ['B', 'A', 'C', 'D'])
+    self.assertEqual(players, before)
+    self.assertEqual(ranking([]), [])""")),
+]
+
 CASES = [
     case("off_by_one_pagination", "fixed",
          {"pages.py": PAGES_GOOD},

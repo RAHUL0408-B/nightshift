@@ -1,0 +1,8 @@
+diff --git a/scores.py b/scores.py
+index 925a6da..87c477e 100644
+--- a/scores.py
++++ b/scores.py
+@@ -1,2 +1,2 @@
+ def ranking(players):
+-    return sorted(players, key=lambda p: p['score'], reverse=True)
++    return sorted(players, key=lambda p: (-p['score'], p['name']))

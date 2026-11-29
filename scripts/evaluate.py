@@ -1,7 +1,8 @@
 """Measure NightShift with a real model on all cases. Needs .env and Docker.
 
-Usage: python scripts/evaluate.py [trials]
+Usage: python scripts/evaluate.py [trials] [more]
 Writes tests/evaluation/results.json, RESULTS.md and one saved trace per run.
+With "more", runs the second set of bug types into tests/evaluation/more-bug-types/.
 """
 
 import json
@@ -11,7 +12,7 @@ import time
 from pathlib import Path
 
 from harness import ROOT, build_repo, events, holdout_passes, run_cli, save_trace
-from cases import CASES
+from cases import CASES, MORE_CASES
 
 OUT = ROOT / "tests" / "evaluation"
 
@@ -60,11 +61,11 @@ def report(rows):
     (OUT / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def main(trials):
+def main(trials, cases=CASES):
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     for trial in range(1, trials + 1):
-        for case in CASES:
+        for case in cases:
             try:
                 row = run_case(case, trial)
             except Exception as error:
@@ -79,4 +80,7 @@ def main(trials):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 1)
+    chosen = CASES
+    if sys.argv[2:] == ["more"]:
+        OUT, chosen = OUT / "more-bug-types", MORE_CASES
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 1, chosen)

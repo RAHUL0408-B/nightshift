@@ -1,0 +1,8 @@
+diff --git a/billing.py b/billing.py
+index aa11c87..64efa95 100644
+--- a/billing.py
++++ b/billing.py
+@@ -1,2 +1,2 @@
+ def total(prices):
+-    return sum(prices)
++    return sum(int(p) for p in prices)

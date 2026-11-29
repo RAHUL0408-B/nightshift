@@ -1,0 +1,11 @@
+diff --git a/config.py b/config.py
+index 929a1af..8b727db 100644
+--- a/config.py
++++ b/config.py
+@@ -1,2 +1,5 @@
+ def parse_port(text, default=8080):
+-    return int(text)
++    try:
++        return int(text)
++    except ValueError:
++        return default
