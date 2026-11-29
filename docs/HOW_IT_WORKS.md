@@ -62,7 +62,7 @@ Start reading in this order:
 | 6 | `src/nightshift/audit.py` | the log and its check |
 | 7 | `src/nightshift/llm.py` | talking to the AI, retries, backup models |
 
-## Questions judges may ask (learn these)
+## Common questions
 
 **Is it just one AI call?**
 No. It is a loop: the AI picks a tool, code runs it, the result goes back, and this
@@ -100,4 +100,4 @@ on GitHub, it was tested only on Windows, and the evaluation projects are small.
 
 **Did you use AI to build it?**
 Yes. The code was written during the hackathon with Claude Code as a coding assistant,
-which the rules allow. (Be ready to explain any file you are asked about.)
+which the rules allow.
