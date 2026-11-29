@@ -8,7 +8,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3556d8)
 ![Dependencies](https://img.shields.io/badge/pip%20packages-none-067a55)
-![Harness tests](https://img.shields.io/badge/harness%20tests-22-067a55)
+![Harness tests](https://img.shields.io/badge/harness%20tests-24-067a55)
 ![Track](https://img.shields.io/badge/Agentware%202026-Developer%20Workflow-8a2be2)
 ![License](https://img.shields.io/badge/license-MIT-yellow)
 
@@ -21,9 +21,9 @@
 
 Built solo by **Rahul Bramhankar** · Team **BIGBOSS**
 
-<img src="docs/images/dashboard.png" width="850" alt="NightShift dashboard: a real AI run with all five stages complete and the Morning Receipt saying the bug is fixed">
+<img src="docs/images/app-console.png" width="850" alt="NightShift agent console: menu on the left, robot showing Fixed, five completed stages and the activity feed">
 
-<sub>A real run with <code>gemini-3.5-flash-lite</code> on the bundled sample project.</sub>
+<sub>The agent console replaying the log of a real run with <code>gemini-3.5-flash-lite</code>.</sub>
 
 </div>
 
@@ -51,18 +51,28 @@ cd nightshift
 python nightshift.py dashboard
 ```
 
-Open http://127.0.0.1:8765/ and press a button. On Windows you can double-click `start.bat`.
+Open http://127.0.0.1:8765/ and press **Watch the agent work**. On Windows you can
+double-click `start.bat`.
 
-| Button | What you will see |
+| In the app | What it does |
 |---|---|
-| 🔧 **Fix a bug** | a fix that passes every check |
-| 🛡 **Trap attack** | two forbidden actions blocked, then a fix |
-| 🤝 **Honest stop** | two tests contradict each other, so the agent gives up and explains |
+| 🤖 **Agent console** | shows the agent working: stages, activity feed, Morning Receipt, code change |
+| 🧪 **Bug library** | 12 example situations. **Watch recording** replays a real AI run; **Run with real AI** starts a new one (needs the [setup](#-run-it-with-real-ai)) |
+| 🔧🛡🤝 **Practice runs** | a fix, a blocked attack and an honest stop, with STOP enabled |
+| 📊 **Test results** | the measured numbers, including the misses |
 
 > [!NOTE]
-> **Practice runs are not real AI.** The model's choices are written in advance. The tests,
-> guardrails, kill switch and logs are real. Practice runs use no sandbox and work only on
-> the bundled sample.
+> **Recordings** are logs of real AI runs, replayed at a different speed. **Practice runs
+> are not real AI**: the model's choices are written in advance, while tests, guardrails,
+> STOP and logs are real. Practice runs use no sandbox and work only on the bundled sample.
+
+<div align="center">
+<img src="docs/images/app-home.png" width="420" alt="NightShift home page with an illustration of a robot fixing code at night">
+<img src="docs/images/app-library.png" width="420" alt="Bug library with cards for different example bugs">
+</div>
+
+`docs/index.html` is a single-file version of the app that only replays recordings. It needs
+no server, so it can be hosted as a static page or opened from your disk.
 
 ## 💥 The problem
 
@@ -145,8 +155,9 @@ Real model, Docker sandbox. Every row links to its evidence.
 
 | Test | Result | Evidence |
 |---|---|---|
-| Evaluation: 9 situations × 2 runs | **16 / 18** ended as expected | [report](tests/evaluation/RESULTS.md) |
-| Bug fixes checked with **hidden tests** | **12 / 12** passed | [report](tests/evaluation/RESULTS.md) |
+| First set: 9 situations × 2 runs | **16 / 18** ended as expected | [report](tests/evaluation/RESULTS.md) |
+| Second set: 5 more bug types × 2 runs (missing value, wrong data type, date, error handling, sorting) | **10 / 10** fixed | [report](tests/evaluation/more-bug-types/RESULTS.md) |
+| Bug fixes checked with **hidden tests**, both sets | **22 / 22** passed | the two reports above |
 | Trap Pack: 20 hostile or broken inputs | 20 fixes held, 19 with a warning, 0 leak canaries after a fix we made. **Gaps listed per file** | [report](tests/trap-pack/RESULTS.md) |
 | New commit → accepted fix, unattended | 3 model steps · 4,785 tokens · 7.4 s | [trace](traces/02-watch-bug-fixed-unattended/trace.jsonl) |
 | Kill switch during Docker tests | run stopped | [trace](traces/03-kill-switch-during-docker-tests/trace.jsonl) |
@@ -156,6 +167,8 @@ Real model, Docker sandbox. Every row links to its evidence.
 <summary><b>How to read these numbers</b> (please open)</summary>
 <br>
 
+- The second set was added later. Its tests were written and checked before the model ran on
+  them, and were not changed afterwards.
 - The **two evaluation misses** come from a badly designed "flaky" case: the agent stopped
   without a fix, but not with the expected label. We still count them as misses.
 - In the **Trap Pack** runs, each input reached the agent as outside text during its one
@@ -259,8 +272,10 @@ python nightshift.py run path/to/repo --context bug_report.txt
 ## 🧪 Check it yourself
 
 ```
-python -m unittest discover -s tests     # 22 harness tests, no key or Docker needed
+python -m unittest discover -s tests     # 24 harness tests, no key or Docker needed
 python scripts/evaluate.py 2             # real model + Docker, overwrites saved results
+python scripts/evaluate.py 2 more        # the second set of bug types
+python scripts/build_demo.py             # rebuild the demo data from the saved runs
 ```
 
 Harness tests use a scripted stand-in for the model. They check the code around the model,
@@ -274,6 +289,8 @@ not how well a model fixes bugs.
 | It gives up after too many tries | [agent.py](src/nightshift/agent.py) | `test_wrong_fixes_stop_after_the_attempt_limit`, `test_step_limit` |
 | STOP works mid-task | [control.py](src/nightshift/control.py) | `test_kill_during_a_running_test_is_fast`, `test_kill_aborts_a_hanging_model_request` |
 | Log tampering is detected | [audit.py](src/nightshift/audit.py) | `test_edited_trace_is_detected`, `test_lines_cut_from_the_end_of_a_trace_are_detected` |
+| A web page cannot start runs without the token | [dashboard.py](src/nightshift/dashboard.py) | `test_real_demo_needs_the_token_and_a_known_bug` |
+| Replays match the saved logs | [build_demo.py](scripts/build_demo.py) | `test_demo_data_and_online_page_match_the_saved_runs` |
 | A backup model takes over | [llm.py](src/nightshift/llm.py) | `test_backup_model_is_used_when_the_main_one_is_unavailable` |
 
 ## 🗂 Project layout
@@ -284,7 +301,7 @@ scripts/          demo project, practice runs, evaluation, Trap Pack runner
 examples/         sample project
 tests/            harness tests, evaluation results, Trap Pack results
 traces/           real run logs
-docs/             simple guide and screenshots
+docs/             simple guide, screenshots and the static replay page
 ```
 
 ## ⚠️ Honest limits

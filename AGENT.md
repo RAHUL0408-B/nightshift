@@ -55,7 +55,8 @@ There is no shell, network, push, merge, deploy or delete tool.
 | `audit.py` | hash-chained trace |
 | `workspace.py` | throwaway clone; git hooks disabled for the agent's git commands |
 | `receipt.py` | Morning Receipt, built from the trace without the model |
-| `dashboard.py`, `dashboard.html` | live monitor and stop button |
+| `dashboard.py`, `dashboard.html` | the local app: live monitor, stop button, bug library, replays |
+| `demo_data.json` | bug library and recordings, generated from saved real runs by `scripts/build_demo.py` |
 | `cli.py` | `run`, `watch`, `stop`, `dashboard`, `show`, `verify` |
 
 ## Autonomy

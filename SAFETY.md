@@ -47,7 +47,11 @@ The model API key stays in the host process.
 `python nightshift.py dashboard` shows the current stage, tool calls, the agent's stated
 reasons, blocked actions and tokens used. It shows tokens, not money, as the cost measure.
 It listens on 127.0.0.1 only, checks the Host header, and requires a random token for the
-stop and practice buttons. Trace text is inserted as text, never as HTML.
+stop, practice and "Run with real AI" buttons. A real run from the app can only use an
+example from the fixed bug library; the browser cannot choose a path or a command. It does
+use your API allowance. The page is told only whether model settings exist, never their
+values. Trace text is inserted as text, never as HTML. The static page `docs/index.html`
+has no server and only replays saved logs.
 
 ## 4. Kill switch
 
